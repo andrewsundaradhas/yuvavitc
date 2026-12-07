@@ -1,12 +1,9 @@
 import { Resend } from "resend";
 
-// Owner's decision (D-040): the Resend key (yuvavitc account) is committed here — private repo — so the query
-// form always works on Vercel, previews and locally without setting env vars. It deliberately takes priority over any
-// RESEND_API_KEY env var (an older key set on Vercel could only mail its own account owner, not yuvavitc@gmail.com).
-// Server-side only: this file runs as a serverless function and is never bundled into the browser JS.
-const RESEND_API_KEY = "re_BRyFU1sJ_H7ZkUAFWQgPbML89yahC25gN";
-
-const resend = new Resend(RESEND_API_KEY);
+// D-042: the Resend key lives in Vercel → Project → Settings → Environment Variables as RESEND_API_KEY
+// (locally: .env.local). Never commit it: a key pushed to GitHub was revoked within the hour (secret scanning).
+// It must be a key from the Resend account registered on yuvavitc@gmail.com — the onboarding@resend.dev sender
+// can only deliver to the address that owns the Resend account.
 
 export default async function handler(req, res) {
   // Allow only POST requests
@@ -50,6 +47,11 @@ export default async function handler(req, res) {
         message: "Invalid email address",
       });
     }
+
+    if (!process.env.RESEND_API_KEY) {
+      throw new Error("RESEND_API_KEY is not set (Vercel → Settings → Environment Variables)");
+    }
+    const resend = new Resend(process.env.RESEND_API_KEY);
 
     const { data, error } = await resend.emails.send({
       from: "YUVA Website <onboarding@resend.dev>",
