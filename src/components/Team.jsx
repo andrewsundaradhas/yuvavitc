@@ -30,12 +30,12 @@ function MemberCard({ member, index }) {
       <div>
         <div className="mb-2.5 flex items-start justify-between gap-1.5">
           <span
-            className="pill inline-block px-2.5 py-0.5 text-[10px] font-bold text-ink border border-ink/30"
+            className="pill inline-block min-w-0 px-2.5 py-0.5 text-[10px] font-bold leading-tight text-ink border border-ink/30"
             style={{ background: member.color || d.color }}
           >
             {member.role}
           </span>
-          <span className="font-mono text-[10px] text-charcoal/60">
+          <span className="shrink-0 whitespace-nowrap pt-0.5 font-mono text-[10px] text-charcoal/60">
             #{member.id}
           </span>
         </div>
@@ -117,7 +117,7 @@ export default function Team() {
           className="mb-10 grid gap-6 md:mb-14 md:grid-cols-[1fr_auto] md:items-end"
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
+          viewport={{ once: true, margin: '0px 0px -80px 0px' }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
         >
           <div>
@@ -126,7 +126,7 @@ export default function Team() {
               className="display-md leading-[.82] tracking-[-0.05em] text-parchment"
               initial="hidden"
               whileInView="show"
-              viewport={{ once: true, margin: '-80px' }}
+              viewport={{ once: true, margin: '0px 0px -80px 0px' }}
               transition={{ staggerChildren: 0.18 }}
             >
               {/* Line 1: "The Minds Behind" */}

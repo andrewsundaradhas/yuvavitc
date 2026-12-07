@@ -100,12 +100,12 @@ export default function Events({ filter, setFilter, onOpen }) {
                 <button
                   key={k}
                   onClick={() => setTenure(k)}
-                  className={`pill flex items-center gap-2 border border-ink px-4 py-2 text-xs transition hover:-translate-y-0.5 ${
+                  className={`pill flex shrink-0 items-center gap-2 whitespace-nowrap border border-ink px-4 py-2 text-xs transition hover:-translate-y-0.5 ${
                     active ? 'bg-ink text-parchment' : 'bg-transparent text-ink hover:bg-bone'
                   }`}
                 >
                   <span className="font-semibold">{t.label}</span>
-                  <span className={`rounded-full px-1.5 py-0.2 text-[10px] font-mono ${
+                  <span className={`rounded-full px-1.5 py-px text-[10px] font-mono ${
                     active ? 'bg-parchment text-ink' : 'bg-ink/10 text-charcoal'
                   }`}>
                     {count}
@@ -120,7 +120,7 @@ export default function Events({ filter, setFilter, onOpen }) {
               }`}
             >
               <span className="font-semibold">All Tenures</span>
-              <span className={`rounded-full px-1.5 py-0.2 text-[10px] font-mono ${
+              <span className={`rounded-full px-1.5 py-px text-[10px] font-mono ${
                 tenure === 'all' ? 'bg-parchment text-ink' : 'bg-ink/10 text-charcoal'
               }`}>
                 {tenureCount.all}

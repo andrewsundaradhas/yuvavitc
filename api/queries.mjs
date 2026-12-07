@@ -1,7 +1,12 @@
-
 import { Resend } from "resend";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+// Owner's decision (D-040): the Resend key (yuvavitc account) is committed here — private repo — so the query
+// form always works on Vercel, previews and locally without setting env vars. It deliberately takes priority over any
+// RESEND_API_KEY env var (an older key set on Vercel could only mail its own account owner, not yuvavitc@gmail.com).
+// Server-side only: this file runs as a serverless function and is never bundled into the browser JS.
+const RESEND_API_KEY = "re_BRyFU1sJ_H7ZkUAFWQgPbML89yahC25gN";
+
+const resend = new Resend(RESEND_API_KEY);
 
 export default async function handler(req, res) {
   // Allow only POST requests
@@ -44,10 +49,6 @@ export default async function handler(req, res) {
         success: false,
         message: "Invalid email address",
       });
-    }
-
-    if (!process.env.RESEND_API_KEY) {
-      throw new Error("Resend API key is missing");
     }
 
     const { data, error } = await resend.emails.send({

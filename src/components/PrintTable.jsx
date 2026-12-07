@@ -87,7 +87,7 @@ export default function PrintTable() {
             const d = domains[p.e.domain]
             const m = mood[p.slug]
             return (
-              <motion.figure key={n} initial={{ opacity: 0, y: 50, rotate: n % 2 ? 2 : -2 }} whileInView={{ opacity: 1, y: 0, rotate: 0 }} viewport={{ once: true, margin: '-60px' }} transition={{ type: 'spring', stiffness: 120, damping: 14, delay: n * 0.1 }}
+              <motion.figure key={n} initial={{ opacity: 0, y: 50, rotate: n % 2 ? 2 : -2 }} whileInView={{ opacity: 1, y: 0, rotate: 0 }} viewport={{ once: true, margin: '0px 0px -60px 0px' }} transition={{ type: 'spring', stiffness: 120, damping: 14, delay: n * 0.1 }}
                 className="relative rounded-[15px]" style={{ background: FIC.cream }}>
                 <Reshuffle slug={p.slug} n={n}>
                 <PaperCrumple

@@ -33,7 +33,7 @@ export default function Tide() {
       <div className="pointer-events-none relative mx-auto flex min-h-[92svh] max-w-[1440px] flex-col justify-between px-5 py-12 md:px-10 md:py-16">
         <motion.p initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="eyebrow text-teal">The Community</motion.p>
 
-        <motion.h2 className="display-md text-[clamp(64px,19vw,210px)] md:text-[clamp(64px,13vw,210px)] leading-[.8] tracking-[-0.055em]" initial="hidden" whileInView="show" viewport={{ once: true, margin: '-80px' }} transition={{ staggerChildren: 0.15 }}>
+        <motion.h2 className="display-md text-[clamp(64px,19vw,210px)] md:text-[clamp(64px,13vw,210px)] leading-[.8] tracking-[-0.055em]" initial="hidden" whileInView="show" viewport={{ once: true, margin: '0px 0px -80px 0px' }} transition={{ staggerChildren: 0.15 }}>
           {['Purpose.', 'Passion.', 'Action.'].map((w, i) => (
             <span key={w} className="block overflow-hidden pb-[0.08em]">
               <motion.span className={`block ${i === 2 ? 'opacity-65' : ''}`} variants={{ hidden: { y: '110%' }, show: { y: 0 } }} transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}>{w}</motion.span>

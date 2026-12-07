@@ -239,26 +239,43 @@ function AwardField() {
 
 /** Per-character 3D perspective flip reveal. (The per-letter blur() filter was removed: animating blur on ~14 large
  *  letters forced a full repaint every frame and made the section stutter while scrolling.) */
+/*  The whole word is observed once and the letters follow via variants. Previously every letter had its own
+ *  whileInView with margin '-80px', which shrinks the viewport on the LEFT/RIGHT too: on phones the first letters
+ *  (within 80px of the screen edge) never counted as in view and stayed invisible ("st Club", "ward"). */
+const FLIP_LETTER = {
+  hidden: { opacity: 0, rotateX: -85, y: 24 },
+  show: (i) => ({ opacity: 1, rotateX: 0, y: 0, transition: { duration: 0.7, delay: i, ease: [0.16, 1, 0.3, 1] } }),
+}
 function FlipHeadline({ text, className = '', baseDelay = 0 }) {
   return (
-    <span className={`inline-flex flex-wrap ${className}`} style={{ perspective: '900px' }}>
-      {text.split('').map((ch, idx) => (
-        <motion.span
-          key={`${text}-${idx}`}
-          className="inline-block origin-bottom"
-          initial={{ opacity: 0, rotateX: -85, y: 24 }}
-          whileInView={{ opacity: 1, rotateX: 0, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{
-            duration: 0.7,
-            delay: baseDelay + idx * 0.045,
-            ease: [0.16, 1, 0.3, 1],
-          }}
-        >
-          {ch === ' ' ? '\u00A0' : ch}
-        </motion.span>
-      ))}
-    </span>
+    <motion.span
+      className={`inline-flex flex-wrap ${className}`}
+      style={{ perspective: '900px' }}
+      aria-label={text}
+      initial="hidden"
+      whileInView="show"
+      viewport={{ once: true, margin: '0px 0px -60px 0px' }}
+    >
+      {text.split(' ').map((word, w, words) => {
+        // letters are grouped per word so narrow screens wrap between words, never mid-word
+        const start = words.slice(0, w).reduce((n, x) => n + x.length + 1, 0)
+        return (
+          <span key={`${text}-w${w}`} aria-hidden="true" className="inline-flex whitespace-nowrap">
+            {word.split('').map((ch, c) => (
+              <motion.span
+                key={c}
+                className="inline-block origin-bottom"
+                variants={FLIP_LETTER}
+                custom={baseDelay + (start + c) * 0.045}
+              >
+                {ch}
+              </motion.span>
+            ))}
+            {w < words.length - 1 && <span className="inline-block">{'\u00A0'}</span>}
+          </span>
+        )
+      })}
+    </motion.span>
   )
 }
 
@@ -320,7 +337,7 @@ function HonorCard({ award, idx, onPhoto }) {
     <motion.div
       initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
+      viewport={{ once: true, margin: '0px 0px -60px 0px' }}
       transition={{ duration: 0.7, delay: idx * 0.12, ease: [0.16, 1, 0.3, 1] }}
       className="flex flex-col overflow-hidden rounded-2xl border border-[#ffd80c]/35 bg-[#16120c]/90 p-4 transition hover:border-[#ffd80c]"
     >
@@ -377,9 +394,9 @@ function HonorCard({ award, idx, onPhoto }) {
           <motion.div
             initial={{ opacity: 0, x: -12 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: '-40px' }}
+            viewport={{ once: true, margin: '0px 0px -40px 0px' }}
             transition={{ duration: 0.5, delay: 0.1 + idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-wrap items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-bone/75"
+            className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-bone/80"
           >
             <span style={{ color: award.accent }}>{award.awardedBy}</span>
             <span>•</span>
@@ -388,7 +405,7 @@ function HonorCard({ award, idx, onPhoto }) {
           <motion.h3
             initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-40px' }}
+            viewport={{ once: true, margin: '0px 0px -40px 0px' }}
             transition={{ duration: 0.55, delay: 0.18 + idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
             className="display-md mt-1 text-xl text-parchment transition-colors duration-300 hover:text-[#2dd4bf] md:text-2xl"
           >
@@ -397,7 +414,7 @@ function HonorCard({ award, idx, onPhoto }) {
           <motion.p
             initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-40px' }}
+            viewport={{ once: true, margin: '0px 0px -40px 0px' }}
             transition={{ duration: 0.55, delay: 0.25 + idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
             className="mt-1 text-xs leading-relaxed text-bone/80"
           >
@@ -453,13 +470,14 @@ export default function Award({ onPhoto }) {
 
       {/* Top prestigious gold ticker bar */}
       <div className="mb-14 border-y border-[#ffd80c]/35 bg-[#ffd80c] py-2 text-[#0d0b08]">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-center gap-x-6 gap-y-1 px-5 text-center font-mono text-[11px] font-bold uppercase tracking-[0.18em]">
+        {/* phones: one honour per line, no separator bullets (they wrapped onto lines of their own) */}
+        <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-center gap-y-1 px-5 text-center font-mono text-[10px] font-bold uppercase tracking-[0.12em] sm:flex-row sm:flex-wrap sm:gap-x-6 sm:text-[11px] sm:tracking-[0.18em]">
           <span>★ Prestigious Honors</span>
-          <span>•</span>
+          <span className="hidden sm:inline" aria-hidden="true">•</span>
           <span>Best Club Award (2025–2026)</span>
-          <span>•</span>
-          <span>Yuva Collaboration Catalyst Award (2025–2026)</span>
-          <span>•</span>
+          <span className="hidden sm:inline" aria-hidden="true">•</span>
+          <span>Yuva Collaboration Catalyst Award <span className="whitespace-nowrap">(2025–2026)</span></span>
+          <span className="hidden sm:inline" aria-hidden="true">•</span>
           <span>Best Upcoming Institute (2024–2025) ★</span>
         </div>
       </div>
@@ -473,7 +491,7 @@ export default function Award({ onPhoto }) {
           shouts={['Best Club!', 'No. 1', 'Social & Outreach', '2025–2026']}
           rot={-9}
           size="clamp(76px,10vw,144px)"
-          className="right-[4%] -top-4 md:right-[6%] md:-top-6"
+          className="right-[3%] top-[56px] sm:right-[4%] sm:-top-4 md:right-[6%] md:-top-6"
         />
 
         <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
@@ -482,9 +500,9 @@ export default function Award({ onPhoto }) {
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true, margin: '-80px' }}
+              viewport={{ once: true, margin: '0px 0px -80px 0px' }}
               transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-              className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-[#ffd80c]/50 bg-[#ffd80c]/15 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#ffd80c]"
+              className="mb-6 inline-flex max-w-full items-center gap-2 rounded-full border border-[#ffd80c]/50 bg-[#ffd80c]/15 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#ffd80c] sm:gap-2.5 sm:px-4 sm:text-xs sm:tracking-[0.16em]"
             >
               <motion.svg
                 animate={{ rotate: [0, -8, 8, 0] }}
@@ -518,7 +536,7 @@ export default function Award({ onPhoto }) {
                 className="block pt-2 text-[clamp(32px,5vw,70px)] text-[#d2e534]"
                 initial={{ opacity: 0, letterSpacing: '0.18em', x: -16 }}
                 whileInView={{ opacity: 1, letterSpacing: '-0.03em', x: 0 }}
-                viewport={{ once: true, margin: '-80px' }}
+                viewport={{ once: true, margin: '0px 0px -80px 0px' }}
                 transition={{ duration: 0.9, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
               >
                 Social &amp; Outreach
@@ -528,7 +546,7 @@ export default function Award({ onPhoto }) {
             <motion.p
               initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-80px' }}
+              viewport={{ once: true, margin: '0px 0px -80px 0px' }}
               transition={{ duration: 0.75, delay: 0.55, ease: [0.16, 1, 0.3, 1] }}
               className="mt-6 max-w-xl text-lg leading-relaxed text-bone/90 md:text-xl"
             >
@@ -549,7 +567,7 @@ export default function Award({ onPhoto }) {
                   key={item.k}
                   initial={{ opacity: 0, y: 18 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '-60px' }}
+                  viewport={{ once: true, margin: '0px 0px -60px 0px' }}
                   transition={{ duration: 0.6, delay: 0.65 + idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
                   whileHover={{ y: -3, borderColor: item.accent }}
                   className="rounded-xl border border-parchment/20 bg-parchment/[0.04] px-4 py-3.5 transition"
@@ -567,7 +585,7 @@ export default function Award({ onPhoto }) {
           <motion.div
             initial={{ opacity: 0, scale: 0.94, y: 28 }}
             whileInView={{ opacity: 1, scale: 1, y: 0 }}
-            viewport={{ once: true, margin: '-80px' }}
+            viewport={{ once: true, margin: '0px 0px -80px 0px' }}
             transition={{ duration: 0.9, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
             style={{ perspective: 1000 }}
             className="relative"
@@ -603,17 +621,17 @@ export default function Award({ onPhoto }) {
                 <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-1000 group-hover:translate-x-full" />
 
                 {/* Bottom gradient + badge */}
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-black/80 via-black/30 to-transparent p-4">
-                  <div>
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-3 sm:p-4">
+                  <div className="min-w-0">
                     <span className="inline-block rounded-full bg-[#ffd80c] px-3 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-ink">
                       2025–2026 Tenure
                     </span>
-                    <p className="mt-1.5 font-sans text-sm font-semibold text-parchment">
+                    <p className="mt-1.5 font-sans text-[13px] font-semibold leading-snug text-parchment sm:text-sm">
                       Best Club — Social &amp; Outreach Category
                     </p>
                   </div>
                   {!imgError && (
-                    <span className="rounded-full border border-parchment/40 bg-black/50 px-3 py-1 font-mono text-[10px] text-parchment backdrop-blur-sm transition group-hover:border-[#ffd80c] group-hover:text-[#ffd80c]">
+                    <span className="hidden shrink-0 whitespace-nowrap rounded-full border border-parchment/40 bg-black/50 px-3 py-1 font-mono text-[10px] text-parchment backdrop-blur-sm transition group-hover:border-[#ffd80c] group-hover:text-[#ffd80c] sm:inline-block">
                       Click to view
                     </span>
                   )}
@@ -630,7 +648,7 @@ export default function Award({ onPhoto }) {
               <motion.p
                 initial={{ opacity: 0, x: -16 }}
                 whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, margin: '-60px' }}
+                viewport={{ once: true, margin: '0px 0px -60px 0px' }}
                 transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
                 className="eyebrow text-[#2dd4bf]"
               >
@@ -644,7 +662,7 @@ export default function Award({ onPhoto }) {
             <motion.p
               initial={{ opacity: 0, y: 10 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-60px' }}
+              viewport={{ once: true, margin: '0px 0px -60px 0px' }}
               transition={{ duration: 0.6, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
               className="font-mono text-xs text-bone/70"
             >
