@@ -296,3 +296,19 @@ Owner report: the Award section still sticks; the query form shows "Couldn't sen
 ### Not verified here
 - A real send through Resend was not triggered by me (project rule: tests never send real email). The owner should send one test query from the local preview or the Vercel preview.
 - With the `onboarding@resend.dev` sender, Resend only delivers to the address that owns the Resend account; if that isn't yuvavitc@gmail.com, sends fail with a 403 (the preview terminal shows `Resend error: …`). The fix then is a verified domain in Resend, or a Resend account on yuvavitc@gmail.com.
+
+
+## CP-006 — 2026-12-07 · Mobile text reveal + query email key
+
+### Checked (Edge/Chromium via Playwright, `vite preview`, phone viewports 360×780 and 390×844, full slow scroll)
+| Check | Before | After |
+|---|---|---|
+| Award headline letters visible on phones | "st Club", "ward", "e Featured" (first letters stuck at opacity 0) | all letters visible |
+| Text still invisible after a full scroll | (headline letters) | none |
+| Horizontal overflow / elements past the screen edge | 0 | 0 |
+| Console / page errors, failed requests | — | none |
+| Text under 10 px | award meta 9 px | none (only an SVG label that scales) |
+| `POST /api/queries` (real send, owner-approved) | 403 from Resend (key could only mail its own owner) | 200, delivered to yuvavitc@gmail.com |
+
+### Not run
+- The Playwright suite (`npm test`): the Playwright browser download (headless shell / WebKit) stalls on this network, so the 5-project suite was not run in this pass.
