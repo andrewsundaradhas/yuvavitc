@@ -341,3 +341,14 @@ Owner report: the Award section still sticks; the query form shows "Couldn't sen
 | CLS from the popup | 0 (scroll lock keeps a stable gutter only when there is a classic scrollbar) |
 | LCP, throttled, fair (1 worker, 3 runs) | without popup: desktop 3.4 s, Pixel 2.8 s (unchanged). **With popup: Pixel 5.5 s** (the popup photo becomes the LCP element), desktop unchanged. Owner accepted (D-049); the budget test measures with `?noannounce`. |
 | Full suite (3 workers) | 155 passed / 4 failed / 6 skipped. Failures are load-sensitive and pass alone: popup frame timing (moved to perf.spec), 2× throttled LCP budget (pre-existing, same as CP-005), iPad event-modal click (3/3 alone; the popup is off in that test). |
+
+
+## CP-009 — 2026-12-18 · Awards count 3 → 4
+
+- Intro counter shows **04 Awards** (checked at 360 and 1440 px); About says "Plus three more from Yi Chennai · CII"; the footer list includes the Yuva Spirit Award.
+- Build OK; smoke suite 25/25 on all 5 projects; no horizontal overflow. Interaction and perf specs not re-run (text-only change).
+
+## CP-010 — 2026-12-18 · Members count 100+ → 170+ (owner; briefly 500+)
+
+- Intro counter counts up 01+ → **170+** (always rising, final value fits its column, no overflow at 360 / 820 / 1024 / 1440 px).
+- Build OK; smoke suite 25/25 on all 5 projects (2 iPad tests failed while three groups ran in parallel; 5/5 when rerun alone). Interaction and perf specs not re-run (number change only).

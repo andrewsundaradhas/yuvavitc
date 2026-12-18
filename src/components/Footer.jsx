@@ -17,7 +17,7 @@ export default function Footer({ onReplay }) {
         </div>
         <div className="flex flex-col gap-1 md:items-end md:text-right">
           <a href={`mailto:${EMAIL}`} className="inline-flex min-h-11 items-center text-[17px] underline decoration-ember underline-offset-4 hover:text-ember-ink">{EMAIL}</a>
-          <p className="eyebrow text-charcoal-ink">Best Club Award 2025–26 · Yuva Collaboration Catalyst Award · Best Upcoming Institute</p>
+          <p className="eyebrow text-charcoal-ink">Yuva Spirit Award 2026 · Best Club Award 2025–26 · Yuva Collaboration Catalyst Award · Best Upcoming Institute</p>
           <p className="eyebrow mt-2 text-charcoal-ink">© 2026 YUVA VIT Chennai</p>
           <button onClick={onReplay} className="eyebrow inline-flex min-h-11 items-center self-start underline underline-offset-4 hover:text-ember-ink md:self-end">Replay intro</button>
         </div>

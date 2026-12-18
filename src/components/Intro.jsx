@@ -10,12 +10,12 @@ const Pill = ({ src }) => (
 export default function Intro() {
   const momentsCount = events.reduce((sum, e) => sum + e.photos.length, 0)
   // Proof row: numbers the headline doesn't already say (events/domains live in the h2).
-  // Awards = the three honours shown in Award.jsx (Best Club, Collaboration Catalyst, Best Upcoming Institute).
+  // Awards = the four honours shown in Award.jsx (Yuva Spirit, Best Club, Collaboration Catalyst, Best Upcoming Institute).
   const stats = [
-    { from: 0, to: 3, label: 'Awards' },
+    { from: 0, to: 4, label: 'Awards' },
     { from: 0, to: Object.keys(tenures).length, label: 'Tenures' },
     { from: 0, to: momentsCount, label: 'Moments captured' },
-    { from: 1, to: 100, suffix: '+', label: 'Members' },
+    { from: 1, to: 170, suffix: '+', label: 'Members' },
   ]
   return (
     <section id="intro" className="mx-auto max-w-[1440px] px-5 py-16 md:px-10 md:py-28">
@@ -36,7 +36,7 @@ export default function Intro() {
       </div>
 
       {/* 4 columns only from lg. Each cell is a size container and the number is sized in cqi,
-          so the longest value ("100+", ~2.3em wide) always fits its column at every width (A6). */}
+          so the longest value ("170+", ~2.3em wide) always fits its column at every width (A6). */}
       <div className="mt-16 grid grid-cols-2 border-y border-ink lg:grid-cols-4">
         {stats.map(({ from, to, suffix, label }, i) => (
           <div key={label} className={`@container min-w-0 px-3 py-6 md:px-8 md:py-8 ${i % 2 === 1 ? 'border-l border-ink' : ''} ${i >= 2 ? 'border-t border-ink lg:border-t-0 lg:border-l' : ''}`}>

@@ -9,7 +9,7 @@ const dash = (s) => s.replace('-', '–')
 const tenureList = Object.values(tenures).map((t) => dash(t.short)).reverse() // oldest first
 const activeTenure = dash(Object.values(tenures).find((t) => t.active)?.short ?? '')
 const facts = [
-  { k: 'Best Club Award', v: '2025–26, Social & Outreach. Plus two more from Yi Chennai · CII.', bg: '#ffe9ce' },
+  { k: 'Best Club Award', v: '2025–26, Social & Outreach. Plus three more from Yi Chennai · CII.', bg: '#ffe9ce' },
   { k: `${tenureList.length} tenures`, v: `Active since ${tenureList[0]}. ${activeTenure} is the current tenure.`, bg: '#ffffff' },
   { k: `${Object.keys(domains).length} domains`, v: Object.values(domains).map((d) => d.name).join(' · '), bg: '#ffe9ce' },
 ]
