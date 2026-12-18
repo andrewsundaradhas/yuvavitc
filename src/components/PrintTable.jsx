@@ -39,9 +39,13 @@ export default function PrintTable() {
   const holdingRef = useRef(false)
 
   useEffect(() => {
-    const on = () => setStage(innerWidth < 640 ? 250 : innerWidth < 1024 ? 235 : 290)
-    on(); addEventListener('resize', on)
-    return () => removeEventListener('resize', on)
+    // Stage size per breakpoint (phone < 640, tablet < 1024, desktop): matchMedia fires only when a breakpoint is crossed
+    const phone = matchMedia('(max-width: 639px)')
+    const tablet = matchMedia('(max-width: 1023px)')
+    const on = () => setStage(phone.matches ? 250 : tablet.matches ? 235 : 290)
+    on()
+    phone.addEventListener('change', on); tablet.addEventListener('change', on)
+    return () => { phone.removeEventListener('change', on); tablet.removeEventListener('change', on) }
   }, [])
 
   useEffect(() => {
@@ -77,7 +81,7 @@ export default function PrintTable() {
       <div className="relative mx-auto max-w-[1440px]">
         <div className="relative mb-10 pb-24 md:mb-14 md:pb-0">
           <p className="eyebrow mb-4 text-white">The Print Table</p>
-          <h2 className="font-round text-[clamp(56px,11vw,176px)] font-bold uppercase leading-[.9] tracking-[0.012em]">Handle<br />with care.</h2>
+          <h2 className="font-sticker text-[clamp(56px,11vw,176px)] font-bold uppercase leading-[.9] tracking-[0.012em]">Handle<br />with care.</h2>
           <Sticker kind="bubble" shouts={['Press & hold a print!', 'Go on, crumple it', 'Let go — it unfolds', 'I felt that']} rot={4} delay={0.2} className="bottom-0 left-[2%] max-w-[60vw] md:bottom-auto md:left-auto md:right-[2%] md:top-[2%] md:max-w-[36vw]" />
           <Sticker kind="burst" color={FIC.yellow} textColor="#000" shouts={[`${grabs} crumple${grabs === 1 ? '' : 's'}`, 'Careful!', 'Too far!']} rot={-10} n={12} size="clamp(92px,12vw,180px)" delay={0.4} className="-bottom-2 right-[2%] md:bottom-[-14%] md:right-[8%]" />
         </div>
@@ -100,14 +104,14 @@ export default function PrintTable() {
                     <motion.div key={m.text} className="pointer-events-none absolute left-1/2 top-6 z-20" initial={{ scale: 0, rotate: -30, x: '-50%' }} animate={{ scale: 1, rotate: n % 2 ? 8 : -8, x: '-50%' }} exit={{ scale: 0, rotate: 30, x: '-50%' }} transition={{ type: 'spring', stiffness: 500, damping: 12 }}>
                       <div className="relative flex h-[130px] w-[130px] items-center justify-center">
                         <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full"><polygon points={Array.from({ length: 28 }, (_, i) => { const a = (Math.PI / 14) * i - Math.PI / 2; const r = i % 2 ? 38 : 49; return `${50 + r * Math.cos(a)},${50 + r * Math.sin(a)}` }).join(' ')} fill={m.c} /></svg>
-                        <span className="relative px-2 text-center font-round text-[22px] font-bold uppercase leading-[.95]" style={{ color: m.c === FIC.yellow ? '#000' : '#fff' }}>{m.text}</span>
+                        <span className="relative px-2 text-center font-sticker text-[22px] font-bold uppercase leading-[.95]" style={{ color: m.c === FIC.yellow ? '#000' : '#fff' }}>{m.text}</span>
                       </div>
                     </motion.div>
                   )}
                 </AnimatePresence>
                 <figcaption className="flex flex-col items-start gap-2 rounded-b-[15px] border-t-2 border-black/80 px-5 py-4 text-black lg:flex-row lg:items-center lg:justify-between lg:gap-3">
-                  <span className="font-round text-xl font-bold leading-none lg:text-2xl">{p.e.short}</span>
-                  <span className="rounded-full px-3 py-1 font-round text-[13px] font-semibold" style={{ background: d.color }}>{d.name}</span>
+                  <span className="font-sticker text-xl font-bold leading-none lg:text-2xl">{p.e.short}</span>
+                  <span className="rounded-full px-3 py-1 font-sticker text-[13px] font-semibold" style={{ background: d.color }}>{d.name}</span>
                 </figcaption>
                 </Reshuffle>
               </motion.figure>
