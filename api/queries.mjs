@@ -53,21 +53,43 @@ export default async function handler(req, res) {
     }
     const resend = new Resend(process.env.RESEND_API_KEY);
 
+    // Subjects are plain text in every mail app (no bold possible), so keep it short and scannable:
+    // "Website Query: <first words of the message>". Newlines are stripped so the header stays one line.
+    const body = message.trim();
+    const oneLine = body.replace(/\s+/g, " ");
+    const preview = oneLine.length > 60 ? `${oneLine.slice(0, 57).trimEnd()}…` : oneLine;
+    const subject = `Website Query: ${preview}`;
+
+    const received = new Date().toLocaleString("en-IN", {
+      timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short",
+    });
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    const from = email
+      ? `<a href="mailto:${esc(email)}" style="color:#c03f13">${esc(email)}</a>`
+      : "Not provided";
+
     const { data, error } = await resend.emails.send({
       from: "YUVA Website <onboarding@resend.dev>",
       to: ["yuvavitc@gmail.com"],
       replyTo: email || undefined,
-      subject: "New Query - YUVA VIT Chennai Website",
-      text: `
-New query received!
+      subject,
+      html: `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1d1d1b;max-width:560px">
+  <h1 style="font-size:22px;font-weight:bold;margin:0 0 4px">Website Query</h1>
+  <p style="margin:0 0 20px;color:#55504b">YUVA VIT Chennai website · ${esc(received)} IST</p>
+  <p style="margin:0 0 6px"><strong>From:</strong> ${from}</p>
+  <p style="margin:16px 0 6px"><strong>Message:</strong></p>
+  <div style="white-space:pre-wrap;border-left:3px solid #c03f13;padding:8px 12px;background:#f4f1ee">${esc(body)}</div>
+  <p style="margin:20px 0 0;color:#55504b;font-size:13px">${email ? "Reply to this email to answer them directly." : "No reply address was given."}</p>
+</div>`,
+      text: `WEBSITE QUERY
+YUVA VIT Chennai website · ${received} IST
 
-Visitor Email: ${email || "Not provided"}
+From: ${email || "Not provided"}
 
 Message:
-${message.trim()}
+${body}
 
-Received At: ${new Date().toISOString()}
-      `,
+${email ? "Reply to this email to answer them directly." : "No reply address was given."}`,
     });
 
     if (error) {

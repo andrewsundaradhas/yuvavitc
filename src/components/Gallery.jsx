@@ -23,19 +23,22 @@ const useNear = (ref) => {
   return near
 }
 
-const useWide = () => {
-  const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 1024)
+const useMedia = (query) => {
+  const [match, setMatch] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches)
   useEffect(() => {
-    const on = () => setWide(window.innerWidth >= 1024)
-    window.addEventListener('resize', on)
-    return () => window.removeEventListener('resize', on)
-  }, [])
-  return wide
+    const mq = window.matchMedia(query)
+    const on = () => setMatch(mq.matches)
+    on()
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [query])
+  return match
 }
 
 // Night gallery: a 3D ring of frames — drag to spin, click one to open it.
 export default function Gallery({ onPhoto }) {
-  const wide = useWide()
+  const wide = useMedia('(min-width: 1024px)')
+  const coarse = useMedia('(pointer: coarse)')
   const stageRef = useRef(null)
   const near = useNear(stageRef)
   const cardWidth = wide ? 310 : 230
@@ -53,7 +56,7 @@ export default function Gallery({ onPhoto }) {
             <p className="eyebrow mb-4 text-teal">Moments</p>
             <h2 className="display-md text-[clamp(52px,8vw,122px)] leading-[.82] tracking-[-0.05em]">The <span className="opacity-40">Gallery</span></h2>
           </div>
-          <p className="max-w-xs text-xl text-bone">{WORDS[allPhotos.length] ?? allPhotos.length} frames from a year of showing up.</p>
+          <p className="max-w-xs text-xl text-bone">{WORDS[allPhotos.length] ?? allPhotos.length} frames from three tenures of showing up.</p>
         </motion.div>
       </div>
       <div ref={stageRef} className="relative h-[430px] md:h-[600px]" style={{ color: '#e2dedb' }}>
@@ -64,7 +67,7 @@ export default function Gallery({ onPhoto }) {
           captions focusOnClick onItemClick={(_, i) => onPhoto?.(allPhotos, i)}
         />}
       </div>
-      <p className="eyebrow relative mt-2 text-center text-parchment/60">Drag to spin · Click a frame to open it</p>
+      <p className="eyebrow relative mt-2 text-center text-parchment/60">{coarse ? 'Swipe to spin · Tap a frame to open it' : 'Drag to spin · Click a frame to open it'}</p>
     </section>
   )
 }

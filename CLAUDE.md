@@ -25,10 +25,10 @@ Also read: [decision.md](decision.md) (owner's decisions — follow them) and [c
 
 ## Design system
 Two layers that coexist — keep both:
-1. **Editorial magazine** (base): parchment `#e2dedb` bg, ink `#1d1d1b`, bone `#cdc6be`, charcoal `#69645f`, ember `#c03f13` (accent/focus), teal `#00b18c`, edge `#383835`. Display type **Bodoni Moda** 800 with crushed leading (`.display`, `.display-md`); body **Source Serif 4** 300; mono eyebrows **JetBrains Mono** 11px uppercase (`.eyebrow`); UI pills **Manrope** (`.pill`); nameplate **Pirata One**.
-2. **"Fictional" sticker energy** (accent layer): `FIC` palette in [Sticker.jsx](src/components/Sticker.jsx) — violet `#8a53ff`, coral `#fd4b38`, yellow `#ffd80c`, lime `#3ccb09`, cream `#ffe9ce`; **Fredoka** (`font-round`) bold uppercase; die-cut `<Sticker>` (burst/circle/bubble/label) that are draggable and cycle "shouts"; `.btn-ring` button (white, yellow 2px ring, black on hover with a tilt); `.sticker` hard offset shadow.
+1. **Editorial magazine** (base): parchment `#e2dedb` bg, ink `#1d1d1b`, bone `#cdc6be`, charcoal `#69645f`, ember `#c03f13` (accent/focus), teal `#00b18c`, edge `#383835`. Display type **Bodoni Moda** 800 with crushed leading (`.display`, `.display-md`); body **Source Serif 4** 300; eyebrows **Archivo** 600 11.5px uppercase, tabular figures (`.eyebrow`, `font-label`); UI pills **Archivo** (`.pill`); nameplate **Pirata One** ("Yuva" only; "VIT Chennai" in Bodoni).
+2. **"Fictional" sticker energy** (accent layer): `FIC` palette in [Sticker.jsx](src/components/Sticker.jsx) — violet `#8a53ff`, coral `#fd4b38`, yellow `#ffd80c`, lime `#3ccb09`, cream `#ffe9ce`; **Archivo** (`font-sticker`, wdth 100, bold/black) uppercase; die-cut `<Sticker>` (burst/circle/bubble/label) that are draggable and cycle "shouts"; `.btn-ring` button (white, yellow 2px ring, black on hover with a tilt); `.sticker` hard offset shadow.
 - Domain colours come from `domains[k].color` in data.js — always use these for domain pills/cards.
-- Other fonts loaded: Anton (`font-aalto`), Sofia Sans Extra Condensed (`font-mango`), Playfair Display.
+- **Four families only** (D-043): Bodoni Moda, Source Serif 4, Pirata One, Archivo (one variable file, wdth 62–125). Archivo roles are tokens in `@theme`: `font-label` (wdth 94), `font-sticker` (wdth 100), `font-poster` (wdth 62, About headline), `font-condensed` (wdth 86, About text). Do not add monospace or rounded/bubbly faces; no Tailwind `font-sans` (system stack).
 - Motion: easing `[0.16, 1, 0.3, 1]` (out) and `[0.65, 0, 0.35, 1]` (in-out); springs for stickers. Every animation must respect `prefers-reduced-motion`.
 - Mobile: breakpoint at 640px (`sm`) is the phone/desktop switch in several components; tap targets >= 44px; safe-area insets respected.
 

@@ -1,9 +1,16 @@
 import { useState, useMemo } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { domains, tenures, team } from '../data'
 import MicroSlats from './ui/MicroSlats'
 import { Sticker, FIC } from './Sticker'
 import { imgProps } from '../lib/img'
+
+// Reduced motion: cards and heading lines fade only, no slide/scale/spring.
+const fadeVariants = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { duration: 0.2 } },
+  exit: { opacity: 0, transition: { duration: 0.15 } },
+}
 
 const cardVariants = {
   hidden: { opacity: 0, y: 30, scale: 0.95 },
@@ -16,27 +23,37 @@ const cardVariants = {
   exit: { opacity: 0, scale: 0.9, transition: { duration: 0.2 } }
 }
 
+// Club-internal role abbreviations in data.js, spelled out for visitors.
+// EM: an Operations role distinct from 'Events Lead' in 2026-27.
+// VSM: replaces the separate 'Visual Media' + 'Social Media' leads of 2025-26.
+// Short forms keep the pill on one line in a 2-column phone grid.
+const ROLE_NAMES = {
+  'EM Lead': { short: 'Event Mgmt Lead', full: 'Event Management Lead' },
+  'VSM Lead': { short: 'VSM Lead', full: 'Visual & Social Media Lead' },
+}
+const roleLabel = (r = '') => ROLE_NAMES[r] || { short: r, full: r }
+
 function MemberCard({ member, index }) {
+  const reduce = useReducedMotion()
   const d = domains[member.domain] || { name: 'Leadership', color: '#ffd80c' }
+  const role = roleLabel(member.role)
   return (
     <motion.div
       custom={index}
-      variants={cardVariants}
+      variants={reduce ? fadeVariants : cardVariants}
       initial="hidden"
       animate="visible"
-      whileHover={{ y: -5, scale: 1.01 }}
+      whileHover={reduce ? undefined : { y: -5, scale: 1.01 }}
       className="group relative flex flex-col justify-between overflow-hidden rounded-xl border-2 border-ink bg-parchment p-3.5 text-ink shadow-[4px_4px_0px_#8a53ff] transition duration-200"
     >
       <div>
-        <div className="mb-2.5 flex items-start justify-between gap-1.5">
+        <div className="mb-2.5 flex min-w-0">
           <span
-            className="pill inline-block min-w-0 px-2.5 py-0.5 text-[10px] font-bold leading-tight text-ink border border-ink/30"
+            className="pill inline-block max-w-full truncate whitespace-nowrap border border-ink/30 px-2 py-0.5 text-[11px]! leading-tight text-ink sm:px-2.5"
             style={{ background: member.color || d.color }}
+            title={role.full}
           >
-            {member.role}
-          </span>
-          <span className="shrink-0 whitespace-nowrap pt-0.5 font-mono text-[10px] text-charcoal/60">
-            #{member.id}
+            {role.short}
           </span>
         </div>
 
@@ -56,8 +73,8 @@ function MemberCard({ member, index }) {
 
       {member.department && (
         <div className="mt-3 border-t border-ink/15 pt-2">
-          <p className="eyebrow text-[9px] text-charcoal">Department</p>
-          <p className="font-sans text-[11px] font-semibold text-ink line-clamp-1">
+          <p className="eyebrow text-charcoal-ink">Department</p>
+          <p className="font-label text-[11px] font-semibold text-ink line-clamp-1">
             {member.department}
           </p>
         </div>
@@ -68,6 +85,8 @@ function MemberCard({ member, index }) {
 
 export default function Team() {
   const [tenure, setTenure] = useState('2026-27')
+  const reduce = useReducedMotion()
+  const lineIn = reduce ? { hidden: { opacity: 0 }, show: { opacity: 1 } } : { hidden: { y: '110%' }, show: { y: 0 } }
 
   const filtered = useMemo(() => {
     return team.filter((m) => m.tenure === tenure)
@@ -101,7 +120,7 @@ export default function Team() {
       </div>
 
       <div className="relative mx-auto max-w-[1440px] px-5 md:px-10">
-        {/* Floating sticker badge */}
+        {/* Floating sticker badge — parked in the top padding / above the intro paragraph so it never covers the heading or copy */}
         <Sticker
           kind="burst"
           color={FIC.yellow}
@@ -109,13 +128,13 @@ export default function Team() {
           shouts={['Core Reveal!', 'Meet the team', 'Passion & Action', 'Leaders']}
           rot={8}
           size="clamp(72px,10vw,150px)"
-          className="right-[3%] top-[1%] md:right-[5%] md:top-[2%]"
+          className="right-[4%] -top-[60px] md:right-[5%] md:-top-[56px]"
         />
 
         {/* Animated heading — staggered word reveal */}
         <motion.div
           className="mb-10 grid gap-6 md:mb-14 md:grid-cols-[1fr_auto] md:items-end"
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: reduce ? 0 : 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '0px 0px -80px 0px' }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
@@ -133,7 +152,7 @@ export default function Team() {
               <span className="block overflow-hidden pb-[0.06em]">
                 <motion.span
                   className="block text-[clamp(40px,6vw,96px)] text-parchment"
-                  variants={{ hidden: { y: '110%' }, show: { y: 0 } }}
+                  variants={lineIn}
                   transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
                 >
                   The Minds Behind
@@ -143,7 +162,7 @@ export default function Team() {
               <span className="block overflow-hidden">
                 <motion.span
                   className="block text-[clamp(52px,9vw,130px)] leading-[0.9] text-[#d2e534] drop-shadow-[0_0_30px_rgba(210,229,52,0.6)]"
-                  variants={{ hidden: { y: '110%' }, show: { y: 0 } }}
+                  variants={lineIn}
                   transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
                 >
                   YUVA
@@ -173,7 +192,7 @@ export default function Team() {
                     }`}
                 >
                   <span>{t.label}</span>
-                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-mono ${active ? 'bg-[#0c0814] text-[#d2e534]' : 'bg-parchment/15 text-parchment'
+                  <span className={`rounded-full px-2 py-0.5 font-label text-[11px] tabular-nums ${active ? 'bg-[#0c0814] text-[#d2e534]' : 'bg-parchment/15 text-parchment'
                     }`}>
                     {count} Members
                   </span>

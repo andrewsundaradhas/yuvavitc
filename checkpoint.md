@@ -312,3 +312,18 @@ Owner report: the Award section still sticks; the query form shows "Couldn't sen
 
 ### Not run
 - The Playwright suite (`npm test`): the Playwright browser download (headless shell / WebKit) stalls on this network, so the 5-project suite was not run in this pass.
+## CP-007 — 2026-12-18 · Impeccable fixes (D-043), fonts (D-044), query email (D-045)
+
+### Checked (Playwright, `vite preview` of `npm run build`, Chromium 1255 — the bundled 1194 build is not installed)
+| Check | Result |
+|---|---|
+| Full suite, desktop-chrome + android-pixel | 51 passed, 7 failed → 5 were stale tests (menu label "sixteen events", domain filter now toggle buttons, new query error copy), fixed in `tests/interactions.spec.js` |
+| `tests/interactions.spec.js` after the test updates | **44 / 44 passed** (desktop-chrome + android-pixel) |
+| Perf budget: LCP on throttled mobile | **still failing**: desktop-chrome 3.14 s, android-pixel 3.06–3.19 s (budget 2.5 s; CP-005 was ~3.0 s, so no regression). The optimize agent's CSS hero-entrance fix was not finished and is **not** in this change |
+| Fonts in use (desktop + phone) | Bodoni Moda, Source Serif 4, Pirata One, Archivo only; no system-stack text left |
+| `impeccable detect --scope type` | no findings |
+| Query email (`api/queries.mjs`, real owner-requested send) | 200 from Resend, subject `Website Query: <preview>` |
+
+### Not run
+- iphone-safari, desktop-firefox, ipad projects (WebKit/Firefox browsers not installed on this machine).
+- Re-critique score after the fixes (baseline 19/32, audit 13/20).

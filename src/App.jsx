@@ -1,6 +1,6 @@
-import { lazy, useCallback, useEffect, useState } from 'react'
+import { lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
-import { events } from './data'
+import { events, domains } from './data'
 import Nav from './components/Nav'
 import Hero from './components/Hero'
 import Intro from './components/Intro'
@@ -12,7 +12,7 @@ const About = lazy(loaders.about)
 const Tide = lazy(loaders.tide)
 const PrintTable = lazy(loaders.prints)
 import Marquee from './components/Marquee'
-import Events from './components/Events'
+import Events, { eventList, eventKey } from './components/Events'
 import EventModal from './components/EventModal'
 import Domains from './components/Domains'
 import Team from './components/Team'
@@ -34,10 +34,30 @@ export default function App() {
   const [ready, setReady] = useState(!intro)
   const [heroKey, setHeroKey] = useState(0)
   const [filter, setFilter] = useState('all')
+  const [tenure, setTenure] = useState('2026-27') // owner decision: the active tenure opens first
   const [active, setActive] = useState(null)
   const [box, setBox] = useState(null) // { photos, index }
 
-  const nav = useCallback((d) => setActive((e) => events[(events.findIndex((x) => x.n === e.n) + d + events.length) % events.length]), [])
+  // The list Events shows right now; the modal's prev/next and counter walk this same list.
+  // Events are identified by tenure + slug (`n` restarts in every tenure).
+  const list = useMemo(() => eventList(tenure, filter), [tenure, filter])
+  const listRef = useRef(list)
+  listRef.current = list
+  const nav = useCallback((d) => setActive((e) => {
+    const l = listRef.current
+    const i = l.findIndex((x) => eventKey(x) === eventKey(e))
+    return i < 0 ? e : l[(i + d + l.length) % l.length]
+  }), [])
+  // Picking a domain from Hero or Domains shows every event of it, so the count on the tile matches the list.
+  // A domain with no events yet has nothing to show: send the visitor to the Domains overview instead.
+  const pickDomain = useCallback((k) => {
+    if (!events.some((e) => e.domain === k)) {
+      if (domains[k]) setTimeout(() => document.getElementById('domains')?.scrollIntoView({ behavior: 'smooth' }), 0)
+      return
+    }
+    setFilter(k)
+    setTenure('all')
+  }, [])
   const close = useCallback(() => setActive(null), [])
   const onReady = useCallback(() => setReady(true), [])
   const onDone = useCallback(() => setIntro(false), [])
@@ -63,13 +83,13 @@ export default function App() {
       <Nav />
       <main>
         {/* Hero mounts immediately (under the preloader) so its images/layout load during the intro; entrance plays on reveal */}
-        <Hero key={heroKey} play={ready} onPick={setFilter} />
+        <Hero key={heroKey} play={ready} onPick={pickDomain} />
         <Marquee />
         <Intro />
         <Award onPhoto={(photos, index) => setBox({ photos, index })} />
         <Deferred id="about" idleAfter={2500} className="h-[1150px] bg-[#ffd80c] md:h-[1040px] xl:h-[1216px]"><About /></Deferred>
-        <Events filter={filter} setFilter={setFilter} onOpen={setActive} />
-        <Domains onPick={setFilter} />
+        <Events list={list} filter={filter} setFilter={setFilter} tenure={tenure} setTenure={setTenure} onOpen={setActive} />
+        <Domains onPick={pickDomain} />
         <Team />
         <Deferred idleAfter={2500} className="h-[772px] bg-[#050505] md:h-[707px] xl:h-[828px]"><Tide /></Deferred>
         <Deferred id="prints" idleAfter={2500} className="h-[1540px] bg-[#8a53ff] md:h-[935px] xl:h-[994px]"><PrintTable /></Deferred>
@@ -78,7 +98,7 @@ export default function App() {
       </main>
       <Footer onReplay={replay} />
       <AnimatePresence>
-        {active && <EventModal event={active} onClose={close} onNav={nav} onPhoto={(photos, index) => setBox({ photos, index })} />}
+        {active && <EventModal event={active} list={list} paused={!!box} onClose={close} onNav={nav} onPhoto={(photos, index) => setBox({ photos, index })} />}
       </AnimatePresence>
       <AnimatePresence>
         {box && <Lightbox photos={box.photos} index={box.index} setIndex={(index) => setBox({ ...box, index })} onClose={() => setBox(null)} />}

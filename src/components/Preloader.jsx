@@ -44,7 +44,7 @@ function Hud({ dark, hidden, onSkip }) {
   const msg = v < 25 ? 'Initialising' : v < 50 ? `Mounting ${MOMENT_COUNT} photos` : v < 75 ? `Indexing ${pad(DOMAIN_COUNT)} domains` : v < 100 ? `Assembling ${EVENT_COUNT} events` : 'Ready'
   const tone = dark ? 'text-white' : 'text-ink'
   return (
-    <div className={`pointer-events-none absolute inset-0 z-40 font-mono transition-opacity duration-300 ${hidden ? 'opacity-0' : ''} ${tone}`}>
+    <div className={`pointer-events-none absolute inset-0 z-40 font-label transition-opacity duration-300 ${hidden ? 'opacity-0' : ''} ${tone}`}>
       <div className="flex items-start justify-between px-5 pt-5 text-[11px] uppercase tracking-[0.06em] md:px-10 md:pt-8">
         <span>Yuva · VIT Chennai</span>
         <span className="hidden md:block">Learning Beyond Education</span>
@@ -94,7 +94,7 @@ function Blueprint({ leaving }) {
 
       <motion.div className="absolute left-1/2 top-1/2 aspect-[1179/1158] h-[min(44vh,66vw)] -translate-x-1/2 -translate-y-1/2" style={{ willChange: 'transform, opacity' }} animate={leaving ? { scale: 0.4, rotate: -14, opacity: 0 } : {}} transition={{ duration: T(0.8), ease: EASE }}>
         <div className="absolute inset-0 overflow-hidden rounded-2xl border border-white/20 bg-[#00b18c]/[0.08]">
-          <div className="flex h-full flex-col justify-center gap-[6%] px-[9%] font-mono text-white">
+          <div className="flex h-full flex-col justify-center gap-[6%] px-[9%] font-label text-white">
             {[[pad(EVENT_COUNT), 'Events'], [pad(DOMAIN_COUNT), 'Domains'], [pad(MOMENT_COUNT), 'Moments']].map(([n, l], i) => (
               <motion.div key={l} className="flex items-baseline justify-between border-b border-white/20 pb-[4%]" style={{ willChange: 'transform, opacity' }} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: T(0.5), delay: T(0.9 + i * 0.12), ease: OUT }}>
                 <span className="text-[clamp(40px,8vh,84px)] font-light leading-none tracking-[-0.04em]">{n}</span>
@@ -113,10 +113,10 @@ function Blueprint({ leaving }) {
             <motion.path key={i} d={d} vectorEffect="non-scaling-stroke" {...draw(0.3 + i * 0.1, 0.8)} />
           ))}
         </svg>
-        <motion.div className="absolute -bottom-12 left-0 right-0 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.06em] text-white/70" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: T(0.5) }}>
+        <motion.div className="absolute -bottom-12 left-0 right-0 flex items-center gap-3 font-label text-[11px] uppercase tracking-[0.06em] text-white/70" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: T(0.5) }}>
           <span className="h-px flex-1 bg-white/40" />Yuva · VIT Chennai<span className="h-px flex-1 bg-white/40" />
         </motion.div>
-        <motion.div className="absolute -left-12 bottom-0 top-0 flex flex-col items-center gap-3 font-mono text-[11px] uppercase tracking-[0.06em] text-white/70 [writing-mode:vertical-rl]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: T(0.6) }}>
+        <motion.div className="absolute -left-12 bottom-0 top-0 flex flex-col items-center gap-3 font-label text-[11px] uppercase tracking-[0.06em] text-white/70 [writing-mode:vertical-rl]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: T(0.6) }}>
           <span className="w-px flex-1 bg-white/40" />Event magazine<span className="w-px flex-1 bg-white/40" />
         </motion.div>
       </motion.div>
@@ -153,7 +153,7 @@ const Pop = ({ rot = 0, delay = 0, className = '', style, children }) => (
 const Burst = ({ color, big, small, textColor, n, ...p }) => (
   <Pop {...p} className="flex items-center justify-center" style={{ width: 'clamp(120px,17vw,250px)', height: 'clamp(120px,17vw,250px)', ...p.style }}>
     <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full"><polygon points={star(n, 49, 39)} fill={color} /></svg>
-    <span className="relative text-center font-round font-bold leading-[.9]" style={{ color: textColor }}>
+    <span className="relative text-center font-sticker font-bold leading-[.9]" style={{ color: textColor }}>
       <span className="block text-[clamp(40px,6.4vw,92px)]">{big}</span>
       <span className="block text-[clamp(13px,1.7vw,24px)] uppercase tracking-wide">{small}</span>
     </span>
@@ -169,20 +169,20 @@ function Stickers() {
       <Confetti />
       <Burst color={C.coral} big={String(EVENT_COUNT)} small="Events!" textColor="#fff" n={16} rot={-10} delay={0} style={{ left: '5%', top: '13%' }} />
       <Burst color={C.yellow} big={String(DOMAIN_COUNT)} small="Domains" textColor="#000" n={12} rot={9} delay={0.12} style={{ right: '6%', top: '10%' }} />
-      <Pop rot={12} delay={0.24} className="flex items-center justify-center rounded-full bg-[#8a53ff] text-center font-round font-bold uppercase leading-[.95] text-white" style={{ right: '10%', bottom: '21%', width: 'clamp(100px,13vw,190px)', height: 'clamp(100px,13vw,190px)', fontSize: 'clamp(14px,1.9vw,27px)' }}>
+      <Pop rot={12} delay={0.24} className="flex items-center justify-center rounded-full bg-[#8a53ff] text-center font-sticker font-bold uppercase leading-[.95] text-white" style={{ right: '10%', bottom: '21%', width: 'clamp(100px,13vw,190px)', height: 'clamp(100px,13vw,190px)', fontSize: 'clamp(14px,1.9vw,27px)' }}>
         One<br />Community
       </Pop>
-      <Pop rot={-4} delay={0.36} className="rounded-[15px] bg-white px-[clamp(16px,2.6vw,43px)] py-[clamp(12px,1.8vw,29px)] font-round font-semibold text-black shadow-[0_0_0_2px_#ffd80c]" style={{ left: '6%', bottom: '27%', fontSize: 'clamp(16px,2.2vw,34px)', maxWidth: '36vw' }}>
+      <Pop rot={-4} delay={0.36} className="rounded-[15px] bg-white px-[clamp(16px,2.6vw,43px)] py-[clamp(12px,1.8vw,29px)] font-sticker font-semibold text-black shadow-[0_0_0_2px_#ffd80c]" style={{ left: '6%', bottom: '27%', fontSize: 'clamp(16px,2.2vw,34px)', maxWidth: '36vw' }}>
         Purpose. Passion. Action.
         <span className="absolute -bottom-3 left-10 h-5 w-6 bg-white [clip-path:polygon(0_0,100%_0,0_100%)]" />
       </Pop>
-      <Pop rot={-12} delay={0.5} className="rounded-[5px] bg-[#3ccb09] px-[clamp(16px,2vw,29px)] py-2 font-round font-bold uppercase text-black shadow-[0_0_0_2px_#ffd80c]" style={{ left: '38%', bottom: '10%', fontSize: 'clamp(16px,2vw,30px)' }}>
+      <Pop rot={-12} delay={0.5} className="rounded-[5px] bg-[#3ccb09] px-[clamp(16px,2vw,29px)] py-2 font-sticker font-bold uppercase text-black shadow-[0_0_0_2px_#ffd80c]" style={{ left: '38%', bottom: '10%', fontSize: 'clamp(16px,2vw,30px)' }}>
         Let’s go!
       </Pop>
       {Object.values(domains).map((d, i) => {
         const [l, t, r] = (typeof window !== 'undefined' && window.innerWidth < 640 ? pillSpotsMobile : pillSpots)[i]
         return (
-          <motion.div key={d.name} className="absolute whitespace-nowrap rounded-full px-[clamp(12px,1.6vw,24px)] py-[clamp(5px,.7vw,10px)] font-round font-semibold text-ink" style={{ left: `${l}%`, top: `${t}%`, background: d.color, fontSize: 'clamp(12px,1.5vw,22px)' }}
+          <motion.div key={d.name} className="absolute whitespace-nowrap rounded-full px-[clamp(12px,1.6vw,24px)] py-[clamp(5px,.7vw,10px)] font-sticker font-semibold text-ink" style={{ left: `${l}%`, top: `${t}%`, background: d.color, fontSize: 'clamp(12px,1.5vw,22px)' }}
             initial={{ y: '-110vh', rotate: r * 5 }} animate={{ y: 0, rotate: r }} transition={spring(130, 8, { mass: 1.1, delay: T(0.55 + i * 0.09) })}>
             {d.name}
           </motion.div>

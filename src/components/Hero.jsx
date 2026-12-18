@@ -7,7 +7,7 @@ import { imgProps } from '../lib/img'
 
 // [domain, left%, top%, rotate]
 const stickers = [
-  ['road', 5, 14, -9], ['health', 66, 9, 6], ['access', 20, 33, 4],
+  ['road', 5, 18, -9], ['health', 66, 9, 6], ['access', 20, 33, 4],
   ['innov', 76, 38, -5], ['learn', 44, 20, -3], ['climate', 8, 50, 7], ['entrep', 58, 52, -7],
 ]
 // Phone layout: pills sit below the logo / photo stickers so nothing collides.
@@ -16,18 +16,22 @@ const stickersPhone = [
   ['innov', 54, 41, -5], ['learn', 26, 49, -3], ['climate', 4, 57, 7], ['entrep', 40, 58, -6],
 ]
 const photoStickers = [
-  { src: '/img/49-only-founders-1.webp', alt: 'Only Founders', cls: 'left-[34%] top-[11%] w-24 sm:left-[27%] sm:top-[8%] sm:w-44 lg:w-56', rot: -7, color: '#d2e534' },
+  { src: '/img/49-only-founders-1.webp', alt: 'Only Founders', cls: 'left-[37%] top-[11%] w-24 sm:left-[27%] sm:top-[15%] sm:w-44 lg:w-56', rot: -7, color: '#d2e534' },
   { src: '/img/24-freshers-expo.webp', alt: 'Freshers Expo', cls: 'right-[4%] top-[48%] hidden sm:block sm:w-44 lg:w-56', rot: 5, color: '#89cdf3' },
 ]
+
+const PHONE_MQ = '(max-width: 639px)'
 
 // play=false: mounted (images, fonts, layout load) but entrance held until the preloader reveals it.
 export default function Hero({ onPick, play = true }) {
   const ref = useRef(null)
-  const [phone, setPhone] = useState(() => typeof window !== 'undefined' && window.innerWidth < 640)
+  const [phone, setPhone] = useState(() => typeof window !== 'undefined' && window.matchMedia(PHONE_MQ).matches)
   useEffect(() => {
-    const on = () => setPhone(window.innerWidth < 640)
-    window.addEventListener('resize', on)
-    return () => window.removeEventListener('resize', on)
+    const mq = window.matchMedia(PHONE_MQ)
+    const on = () => setPhone(mq.matches)
+    on()
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
   }, [])
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   const titleY = useTransform(scrollYProgress, [0, 1], ['0%', '18%'])
@@ -37,7 +41,9 @@ export default function Hero({ onPick, play = true }) {
     <section id="top" ref={ref} className="grain relative flex min-h-[100svh] flex-col overflow-hidden bg-ink pt-14">
       <div className="teal-wash absolute inset-0" />
       <div className="eyebrow relative z-10 flex justify-between px-5 pt-5 text-bone md:px-10">
-        <span className="hidden sm:inline">The Official Publication of</span>
+        {/* kept to the top-left gutter so the photo stickers never cover it */}
+        <p className="hidden leading-[1.5] sm:block">The official publication of YUVA VIT Chennai<br />Young Indians (Yi) · CII</p>
+        <p className="max-w-[7.25rem] leading-[1.5] sm:hidden">Student club of Young Indians (Yi) · CII</p>
       </div>
 
       {/* draggable sticker pack */}
@@ -52,7 +58,7 @@ export default function Hero({ onPick, play = true }) {
           <motion.button key={k} drag dragDirectionLock dragMomentum={false} onTap={() => { onPick(k); document.getElementById('events')?.scrollIntoView({ behavior: 'smooth' }) }}
             whileHover={{ scale: 1.1, rotate: 0 }} whileDrag={{ scale: 1.1, zIndex: 40 }}
             initial={{ opacity: 0, y: -80, rotate: r * 3 }} animate={play ? { opacity: 1, y: 0, rotate: r } : undefined} transition={{ type: 'spring', stiffness: 220, damping: 13, delay: 0.5 + i * 0.1 }}
-            className="sticker pill absolute cursor-grab touch-none whitespace-nowrap border-2 border-ink px-3 py-1.5 text-[11px] active:cursor-grabbing md:px-5 md:py-2 md:text-[14px]"
+            className="sticker pill absolute cursor-grab touch-pan-y whitespace-nowrap before:absolute before:-inset-x-1 before:-inset-y-2 before:content-[''] border-2 border-ink px-3 py-1.5 text-[11px] active:cursor-grabbing md:px-5 md:py-2 md:text-[14px]"
             style={{ left: `min(${l}%, calc(100% - 11.5rem))`, top: `${t}%`, background: domains[k].color }} aria-label={`Filter events: ${domains[k].name}`}>
             ✦ {domains[k].name}
           </motion.button>
@@ -73,7 +79,7 @@ export default function Hero({ onPick, play = true }) {
           <div className="display whitespace-nowrap text-[clamp(38px,11.4vw,72px)] text-ember md:text-[clamp(60px,7.2vw,118px)]" aria-hidden="true">VIT Chennai</div>
           <div className="flex w-full items-end justify-between gap-4 md:w-auto md:flex-col md:items-end md:gap-4">
             <Stamp className="w-20 rotate-[8deg] md:w-28" />
-            <a href="#intro" className="flex items-center gap-3 font-mono text-[13px] text-parchment" aria-label="Scroll to explore">
+            <a href="#intro" className="flex items-center gap-3 font-label text-[13px] font-medium tracking-[0.03em] text-parchment" aria-label="Scroll to explore">
               Scroll to explore
               <span className="flex h-11 w-11 items-center justify-center rounded-lg border border-parchment/70 transition hover:bg-parchment hover:text-ink"><ArrowDown size={16} /></span>
             </a>
