@@ -48,7 +48,7 @@ test.describe('Preloader', () => {
 
 test.describe('Navigation menu', () => {
   const links = [
-    ['Club awards and honors', 'award'], ['About Yuva VIT Chennai', 'about'], ['See all sixteen events', 'events'],
+    ['Club awards and honors', 'award'], ['About Yuva VIT Chennai', 'about'], [/^See all \d+ events$/, 'events'],
     ['Browse the seven domains', 'domains'], ['Meet the team and core reveal', 'team'], ['The print table', 'prints'],
     ['Photo gallery', 'gallery'], ['Send us a query', 'queries'], ['Back to the top', 'top'],
   ]
@@ -72,16 +72,16 @@ test.describe('Events', () => {
     await events.scrollIntoViewIfNeeded()
     await events.getByRole('button', { name: /All Tenures/ }).click()
     await expect(events.getByRole('heading', { name: /All Tenures/ })).toBeVisible()
-    const tab = events.getByRole('tab', { name: 'Road Safety' })
+    const tab = events.getByRole('group', { name: 'Filter by domain' }).getByRole('button', { name: 'Road Safety' })
     await tab.click()
-    await expect(tab).toHaveAttribute('aria-selected', 'true')
-    await events.getByRole('tab', { name: 'All Domains' }).click()
+    await expect(tab).toHaveAttribute('aria-pressed', 'true')
+    await events.getByRole('group', { name: 'Filter by domain' }).getByRole('button', { name: 'All Domains' }).click()
   })
 
   test('hero domain sticker filters events and scrolls there', async ({ page }) => {
     await openSite(page)
     await page.getByRole('button', { name: 'Filter events: Health' }).click()
-    await expect(page.locator('#events').getByRole('tab', { name: 'Health' })).toHaveAttribute('aria-selected', 'true')
+    await expect(page.locator('#events').getByRole('group', { name: 'Filter by domain' }).getByRole('button', { name: 'Health' })).toHaveAttribute('aria-pressed', 'true')
   })
 
   test('event modal opens, navigates, opens a photo, closes', async ({ page }) => {
@@ -185,7 +185,8 @@ test.describe('Queries form (API mocked — never sends real email)', () => {
     await fill(page)
     await page.getByLabel('Your query').fill('This will fail')
     await page.getByRole('button', { name: 'Send query' }).click()
-    await expect(page.getByText('Couldn’t send that')).toBeVisible({ timeout: 10_000 })
+    await expect(page.getByText(/Couldn.t send/)).toBeVisible({ timeout: 10_000 })
+    await expect(page.locator('#queries a[href^="mailto:yuvavitc@gmail.com"]').first()).toBeVisible()
   })
 })
 

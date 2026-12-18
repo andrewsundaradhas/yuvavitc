@@ -312,8 +312,23 @@ Owner report: the Award section still sticks; the query form shows "Couldn't sen
 
 ### Not run
 - The Playwright suite (`npm test`): the Playwright browser download (headless shell / WebKit) stalls on this network, so the 5-project suite was not run in this pass.
+## CP-007 — 2026-12-18 · Impeccable fixes (D-043), fonts (D-044), query email (D-045)
 
-## CP-007 — 2026-12-17 · Yuva Spirit Award, team ids, Only Founders announcement
+### Checked (Playwright, `vite preview` of `npm run build`, Chromium 1255 — the bundled 1194 build is not installed)
+| Check | Result |
+|---|---|
+| Full suite, desktop-chrome + android-pixel | 51 passed, 7 failed → 5 were stale tests (menu label "sixteen events", domain filter now toggle buttons, new query error copy), fixed in `tests/interactions.spec.js` |
+| `tests/interactions.spec.js` after the test updates | **44 / 44 passed** (desktop-chrome + android-pixel) |
+| Perf budget: LCP on throttled mobile | **still failing**: desktop-chrome 3.14 s, android-pixel 3.06–3.19 s (budget 2.5 s; CP-005 was ~3.0 s, so no regression). The optimize agent's CSS hero-entrance fix was not finished and is **not** in this change |
+| Fonts in use (desktop + phone) | Bodoni Moda, Source Serif 4, Pirata One, Archivo only; no system-stack text left |
+| `impeccable detect --scope type` | no findings |
+| Query email (`api/queries.mjs`, real owner-requested send) | 200 from Resend, subject `Website Query: <preview>` |
+
+### Not run
+- iphone-safari, desktop-firefox, ipad projects (WebKit/Firefox browsers not installed on this machine).
+- Re-critique score after the fixes (baseline 19/32, audit 13/20).
+
+## CP-008 — 2026-12-17 · Yuva Spirit Award, team ids, Only Founders announcement
 
 ### Checked (Playwright 1.56.1, `vite preview` of the latest build, all 5 projects)
 | Check | Result |
@@ -324,5 +339,5 @@ Owner report: the Award section still sticks; the query form shows "Couldn't sen
 | Popup sizes (375×667, Pixel 7, iPad 810×1080, 1280×650, 1440×900) | fits without inner scrolling on all; backdrop visible above the sheet on phones |
 | Popup entrance, frame timing (`--workers=1`) | Pixel: max 16.8 ms, 0 frames > 50 ms; desktop: max 33 ms, 0 > 50 ms |
 | CLS from the popup | 0 (scroll lock keeps a stable gutter only when there is a classic scrollbar) |
-| LCP, throttled, fair (1 worker, 3 runs) | without popup: desktop 3.4 s, Pixel 2.8 s (unchanged). **With popup: Pixel 5.5 s** (the popup photo becomes the LCP element), desktop unchanged. Owner accepted (D-045); the budget test measures with `?noannounce`. |
+| LCP, throttled, fair (1 worker, 3 runs) | without popup: desktop 3.4 s, Pixel 2.8 s (unchanged). **With popup: Pixel 5.5 s** (the popup photo becomes the LCP element), desktop unchanged. Owner accepted (D-049); the budget test measures with `?noannounce`. |
 | Full suite (3 workers) | 155 passed / 4 failed / 6 skipped. Failures are load-sensitive and pass alone: popup frame timing (moved to perf.spec), 2× throttled LCP budget (pre-existing, same as CP-005), iPad event-modal click (3/3 alone; the popup is off in that test). |

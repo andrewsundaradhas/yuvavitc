@@ -143,7 +143,7 @@ export default function Announcement({ ready, onSeeLast }) {
                   <h2 id="announce-title" className="display-md mt-2 text-[clamp(40px,7vw,76px)] sm:mt-3 leading-[.86] tracking-[-0.04em]">
                     Only <span className="text-[#8a53ff]">Founders</span>
                   </h2>
-                  <p className="mt-1.5 font-round text-base font-bold uppercase leading-none tracking-wide text-ink sm:mt-2 sm:text-xl">
+                  <p className="mt-1.5 font-sticker text-base font-bold uppercase leading-none tracking-wide text-ink sm:mt-2 sm:text-xl">
                     The startup hackathon is back
                   </p>
                   <p id="announce-desc" className="mt-3 text-[15px] leading-snug text-charcoal sm:mt-4 sm:text-[17px] sm:leading-relaxed">
@@ -178,7 +178,7 @@ export default function Announcement({ ready, onSeeLast }) {
                       <Images size={17} aria-hidden="true" /> See last edition
                     </button>
                   </div>
-                  <p className="mt-4 hidden font-mono text-[11px] text-charcoal/80 sm:block">
+                  <p className="mt-4 hidden font-label text-[11px] text-charcoal-ink sm:block">
                     Organised by YUVA VIT Chennai · Yi Chennai
                   </p>
                 </div>
@@ -200,7 +200,7 @@ export default function Announcement({ ready, onSeeLast }) {
             transition={{ duration: 0.4, ease: EASE }}
             whileHover={reduced ? undefined : { rotate: -2, scale: 1.04 }}
             aria-label="Upcoming event: Only Founders — open announcement"
-            className="fixed left-3 z-[35] flex min-h-11 items-center gap-2 rounded-full border-2 border-ink bg-[#ffd80c] py-1.5 pl-1.5 pr-4 font-round text-sm font-bold uppercase text-ink shadow-[3px_3px_0_#1d1d1b] sm:left-5"
+            className="fixed left-3 z-[35] flex min-h-11 items-center gap-2 rounded-full border-2 border-ink bg-[#ffd80c] py-1.5 pl-1.5 pr-4 font-sticker text-sm font-bold uppercase text-ink shadow-[3px_3px_0_#1d1d1b] sm:left-5"
             style={{ bottom: 'max(12px, calc(env(safe-area-inset-bottom) + 8px))' }}
           >
             <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-ink text-[#ffd80c]">

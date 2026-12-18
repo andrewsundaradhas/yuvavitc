@@ -1,12 +1,13 @@
 import { motion, useScroll, useSpring } from 'framer-motion'
 import { StaggeredMenu } from './ui/StaggeredMenu'
 import { imgProps } from '../lib/img'
+import { events } from '../data'
 
 const items = [
   { label: 'Home', ariaLabel: 'Back to the top', link: '#top' },
   { label: 'Awards & Honors', ariaLabel: 'Club awards and honors', link: '#award' },
   { label: 'About', ariaLabel: 'About Yuva VIT Chennai', link: '#about' },
-  { label: 'Events', ariaLabel: 'See all sixteen events', link: '#events' },
+  { label: 'Events', ariaLabel: `See all ${events.length} events`, link: '#events' },
   { label: 'Domains', ariaLabel: 'Browse the seven domains', link: '#domains' },
   { label: 'Meet the Team', ariaLabel: 'Meet the team and core reveal', link: '#team' },
   { label: 'Prints', ariaLabel: 'The print table', link: '#prints' },
@@ -17,7 +18,9 @@ const items = [
 const Logo = (
   <a href="#top" className="nameplate flex items-center gap-2 text-[30px] leading-none text-ink md:text-[34px]" aria-label="Yuva VIT Chennai — home">
     <img {...imgProps('/img/yuva-mark.webp', '32px', { eager: true })} alt="" className="h-8 w-auto" />
-    Yuva VIT Chennai
+    {/* Pirata One for "Yuva" only: its V reads as U, so the place name is set in Bodoni */}
+    <span>Yuva</span>
+    <span className="font-display text-[15px] font-extrabold uppercase tracking-[0.04em] md:text-[17px]">VIT Chennai</span>
   </a>
 )
 

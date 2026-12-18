@@ -1,6 +1,6 @@
 import { test, expect, realErrors } from './fixtures.js'
 
-// Only Founders "upcoming event" popup (decision D-045): opens on arrival once per session, closes with ✕ / Esc /
+// Only Founders "upcoming event" popup (decision D-049): opens on arrival once per session, closes with ✕ / Esc /
 // backdrop, a pill reopens it, buttons lead to the query form and the last edition's gallery. Runs on every project.
 const dialog = (page) => page.getByRole('dialog', { name: 'Only Founders' })
 
@@ -50,8 +50,8 @@ test.describe('Only Founders announcement', () => {
   test('"See last edition" opens the Only Founders event; "Get notified" goes to the query form', async ({ page, session }) => {
     await page.goto('/?nointro', { waitUntil: 'domcontentloaded' })
     await dialog(page).getByRole('button', { name: 'See last edition' }).click({ timeout: 15_000 })
-    // the event modal has the same name; tell it apart by its Instructions block
-    const ev = page.getByRole('dialog', { name: 'Only Founders' }).filter({ hasText: 'Instructions' })
+    // the event modal has the same name; tell it apart by its 'What we did' block
+    const ev = page.getByRole('dialog', { name: 'Only Founders' }).filter({ hasText: 'What we did' })
     await expect(ev.getByRole('heading', { name: 'Only Founders' })).toBeVisible()
     await expect(page.locator('#announce-title')).toHaveCount(0) // the announcement has closed
     await ev.getByRole('button', { name: 'Close', exact: true }).click()

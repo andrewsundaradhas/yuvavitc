@@ -53,7 +53,7 @@ test.describe('Performance budget', () => {
       new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__perf.cls += e.value }).observe({ type: 'layout-shift', buffered: true })
     })
     const t0 = Date.now()
-    // ?noannounce: the Only Founders popup paints after load and becomes the phone LCP (owner accepted, decision D-045)
+    // ?noannounce: the Only Founders popup paints after load and becomes the phone LCP (owner accepted, decision D-049)
     await page.goto('/?nointro&noannounce', { waitUntil: 'domcontentloaded', timeout: 90_000 })
     await page.locator('#top').waitFor({ state: 'visible', timeout: 60_000 })
     const heroVisibleMs = Date.now() - t0

@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
+import { MotionConfig, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion'
 import { Sticker, FIC } from './Sticker'
 import { imgProps } from '../lib/img'
+
+/* Night-edition palette, kept on the site's tokens: ground = ink, raised frames = edge, accent = FIC yellow,
+   secondary = system teal. (Was a set of ad-hoc browns + an off-palette teal #2dd4bf.) */
 
 /**
  * Interactive golden starlight & constellation canvas background.
@@ -72,10 +75,17 @@ function AwardField() {
     resize()
     initParticles()
 
-    const onResize = () => {
-      resize()
-      initParticles()
-    }
+    // ResizeObserver on the section (rAF-coalesced) instead of a raw window resize listener.
+    // Particles are only re-seeded when the width changes, so lazy images growing the height don't reshuffle them.
+    let lastW = w
+    let roRaf = 0
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(roRaf)
+      roRaf = requestAnimationFrame(() => {
+        resize()
+        if (Math.abs(w - lastW) > 1) { lastW = w; initParticles() }
+      })
+    })
     const onMove = (e) => {
       const rect = canvas.getBoundingClientRect()
       mouse.x = e.clientX - rect.left
@@ -90,8 +100,8 @@ function AwardField() {
       spawnBurst(e.clientX - rect.left, e.clientY - rect.top)
     }
 
-    window.addEventListener('resize', onResize)
     const section = canvas.parentElement
+    ro.observe(section)
     section.addEventListener('mousemove', onMove)
     section.addEventListener('mouseleave', onLeave)
     section.addEventListener('click', onClick)
@@ -221,7 +231,8 @@ function AwardField() {
       cancelAnimationFrame(raf)
       io.disconnect()
       document.removeEventListener('visibilitychange', sync)
-      window.removeEventListener('resize', onResize)
+      ro.disconnect()
+      cancelAnimationFrame(roRaf)
       section.removeEventListener('mousemove', onMove)
       section.removeEventListener('mouseleave', onLeave)
       section.removeEventListener('click', onClick)
@@ -286,7 +297,7 @@ const OTHER_AWARDS = [
     title: 'Yuva Spirit Award',
     subtitle:
       'For valuable contribution and support in strengthening Yi Chennai and creating a lasting impact through youth leadership · Yi WAY “What A Year!” 2026',
-    tenure: '2026 – 2027',
+    tenure: '2026–27',
     awardedBy: 'Yi Chennai · CII',
     venue: 'Ramada Plaza, Guindy, Chennai',
     accent: '#ffb4a2',
@@ -312,7 +323,7 @@ const OTHER_AWARDS = [
     id: 'catalyst-2025',
     title: 'Yuva Collaboration Catalyst Award',
     subtitle: 'For driving impactful youth engagement and championing the spirit of Yi YUVA',
-    tenure: '2025 – 2026',
+    tenure: '2025–26',
     awardedBy: 'Yi Chennai · CII',
     venue: 'Student Welfare Office, VIT Chennai & ITC Grand Chola',
     accent: '#ffd80c',
@@ -338,19 +349,19 @@ const OTHER_AWARDS = [
     id: 'upcoming-2024',
     title: 'Best Upcoming Institute',
     subtitle: 'Recognized at Yuva Felicitation for outstanding chapter growth and campus initiatives',
-    tenure: '2024 – 2025',
+    tenure: '2024–25',
     awardedBy: 'Yi Chennai · CII',
     venue: 'ITC Grand Chola',
     accent: '#d2e534',
     photos: [
       {
         src: '/img/award-upcoming-stage.webp',
-        alt: 'Best Upcoming Institute Award — Yuva Felicitation Stage (2024-2025)',
+        alt: 'Best Upcoming Institute Award — Yuva Felicitation Stage (2024–25)',
         label: 'Yuva Felicitation · Stage',
       },
       {
         src: '/img/award-upcoming-chola.webp',
-        alt: 'Best Upcoming Institute Award — ITC Grand Chola (2024-2025)',
+        alt: 'Best Upcoming Institute Award — ITC Grand Chola (2024–25)',
         label: 'ITC Grand Chola',
       },
     ],
@@ -367,12 +378,12 @@ function HonorCard({ award, idx, onPhoto }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '0px 0px -60px 0px' }}
       transition={{ duration: 0.7, delay: idx * 0.12, ease: [0.16, 1, 0.3, 1] }}
-      className="flex flex-col overflow-hidden rounded-2xl border border-[#ffd80c]/35 bg-[#16120c]/90 p-4 transition hover:border-[#ffd80c]"
+      className="flex flex-col rounded-2xl border-2 border-[#ffd80c] bg-ink p-4 shadow-[6px_6px_0px_#ffd80c]"
     >
       <button
         type="button"
         onClick={() => onPhoto && onPhoto(award.photos, activeIdx)}
-        className="group relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-[#ffd80c]/25 bg-[#1d1810] text-left focus:outline-none"
+        className="group relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-edge bg-edge text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffd80c]"
         aria-label={`View ${award.title} photos`}
       >
         <img
@@ -380,16 +391,15 @@ function HonorCard({ award, idx, onPhoto }) {
           alt={current.alt}
           className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-[1.03]"
         />
-        <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-1000 group-hover:translate-x-full" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-black/85 via-black/30 to-transparent p-3.5">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-black/90 via-black/55 to-transparent p-3.5 pt-10">
           <span
-            className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-ink"
+            className="eyebrow shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 font-bold text-ink"
             style={{ background: award.accent }}
           >
             {award.tenure}
           </span>
-          <span className="truncate whitespace-nowrap rounded-full border border-parchment/40 bg-black/55 px-2.5 py-1 font-mono text-[10px] text-parchment backdrop-blur-sm transition group-hover:border-[#ffd80c] group-hover:text-[#ffd80c]">
-            {current.label} · View ({award.photos.length})
+          <span className="eyebrow truncate whitespace-nowrap rounded-full border border-parchment/40 bg-ink px-2.5 py-1 text-parchment transition-colors group-hover:border-[#ffd80c] group-hover:text-[#ffd80c]">
+            <span className="hidden sm:inline">{current.label} · </span>View ({award.photos.length})
           </span>
         </div>
       </button>
@@ -403,12 +413,13 @@ function HonorCard({ award, idx, onPhoto }) {
               key={p.src}
               type="button"
               onClick={() => setActiveIdx(pIdx)}
-              className={`group/thumb relative aspect-[16/10] w-full overflow-hidden rounded-lg border bg-[#1d1810] transition ${isSelected
+              className={`relative aspect-[16/10] w-full overflow-hidden rounded-lg border bg-edge transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffd80c] ${isSelected
                 ? 'border-[#ffd80c] ring-1 ring-[#ffd80c]'
                 : 'border-parchment/20 opacity-65 hover:opacity-100'
                 }`}
               title={p.label}
               aria-label={`Preview ${p.label}`}
+              aria-pressed={isSelected}
             >
               <img {...imgProps(p.src, '160px')} alt={p.alt} className="h-full w-full object-cover object-top" />
             </button>
@@ -424,10 +435,10 @@ function HonorCard({ award, idx, onPhoto }) {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: '0px 0px -40px 0px' }}
             transition={{ duration: 0.5, delay: 0.1 + idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-bone/80"
+            className="eyebrow flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-bone"
           >
             <span style={{ color: award.accent }}>{award.awardedBy}</span>
-            <span>•</span>
+            <span aria-hidden="true">·</span>
             <span>{award.venue}</span>
           </motion.div>
           <motion.h3
@@ -435,7 +446,7 @@ function HonorCard({ award, idx, onPhoto }) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '0px 0px -40px 0px' }}
             transition={{ duration: 0.55, delay: 0.18 + idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className="display-md mt-1 text-xl text-parchment transition-colors duration-300 hover:text-[#2dd4bf] md:text-2xl"
+            className="display-md mt-1 text-xl text-parchment md:text-2xl"
           >
             {award.title}
           </motion.h3>
@@ -444,7 +455,7 @@ function HonorCard({ award, idx, onPhoto }) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '0px 0px -40px 0px' }}
             transition={{ duration: 0.55, delay: 0.25 + idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-1 text-xs leading-relaxed text-bone/80"
+            className="mt-1 text-sm leading-relaxed text-bone"
           >
             {award.subtitle}
           </motion.p>
@@ -458,9 +469,10 @@ export default function Award({ onPhoto }) {
   const [imgError, setImgError] = useState(false)
   const photo = {
     src: '/img/best-club-award.webp',
-    alt: 'YUVA VIT Chennai — Best Club Award in Social & Outreach Category (2025-2026)',
-    label: 'Best Club Award · 2025–2026',
+    alt: 'YUVA VIT Chennai — Best Club Award in Social & Outreach Category (2025–26)',
+    label: 'Best Club Award · 2025–26',
   }
+  const reduce = useReducedMotion()
 
   // 3D magnetic tilt on the award photo frame
   const mx = useMotionValue(0)
@@ -469,6 +481,7 @@ export default function Award({ onPhoto }) {
   const rotateY = useSpring(useTransform(mx, [-0.5, 0.5], [-7, 7]), { stiffness: 180, damping: 20 })
 
   const handleCardMove = (e) => {
+    if (reduce) return
     const rect = e.currentTarget.getBoundingClientRect()
     mx.set((e.clientX - rect.left) / rect.width - 0.5)
     my.set((e.clientY - rect.top) / rect.height - 0.5)
@@ -480,9 +493,10 @@ export default function Award({ onPhoto }) {
   }
 
   return (
+    <MotionConfig reducedMotion="user">
     <section
       id="award"
-      className="relative isolate overflow-hidden border-t border-b border-ink bg-[#0d0b08] py-20 text-parchment md:py-28"
+      className="relative isolate overflow-hidden border-t border-b border-ink bg-ink py-20 text-parchment md:py-28"
     >
       {/* Unique interactive golden starlight constellation background */}
       <AwardField />
@@ -496,19 +510,19 @@ export default function Award({ onPhoto }) {
         }}
       />
 
-      {/* Top prestigious gold ticker bar */}
-      <div className="mb-14 border-y border-[#ffd80c]/35 bg-[#ffd80c] py-2 text-[#0d0b08]">
+      {/* Gold honours bar */}
+      <div className="mb-14 bg-[#ffd80c] py-2 text-ink">
         {/* phones: one honour per line, no separator bullets (they wrapped onto lines of their own) */}
-        <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-center gap-y-1 px-5 text-center font-mono text-[10px] font-bold uppercase tracking-[0.12em] sm:flex-row sm:flex-wrap sm:gap-x-6 sm:text-[11px] sm:tracking-[0.18em]">
-          <span>★ Prestigious Honors</span>
-          <span className="hidden sm:inline" aria-hidden="true">•</span>
+        <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-center gap-y-1 px-5 text-center font-label text-[11px] font-bold uppercase tracking-[0.12em] sm:flex-row sm:flex-wrap sm:gap-x-6 sm:tracking-[0.18em]">
+          <span>Honours</span>
+          <span className="hidden sm:inline" aria-hidden="true">·</span>
           <span>Yuva Spirit Award (2026)</span>
-          <span className="hidden sm:inline" aria-hidden="true">•</span>
-          <span>Best Club Award (2025–2026)</span>
-          <span className="hidden sm:inline" aria-hidden="true">•</span>
-          <span>Yuva Collaboration Catalyst Award <span className="whitespace-nowrap">(2025–2026)</span></span>
-          <span className="hidden sm:inline" aria-hidden="true">•</span>
-          <span>Best Upcoming Institute (2024–2025) ★</span>
+          <span className="hidden sm:inline" aria-hidden="true">·</span>
+          <span>Best Club Award (2025–26)</span>
+          <span className="hidden sm:inline" aria-hidden="true">·</span>
+          <span>Yuva Collaboration Catalyst Award <span className="whitespace-nowrap">(2025–26)</span></span>
+          <span className="hidden sm:inline" aria-hidden="true">·</span>
+          <span>Best Upcoming Institute (2024–25)</span>
         </div>
       </div>
 
@@ -518,7 +532,7 @@ export default function Award({ onPhoto }) {
           kind="burst"
           color={FIC.lime}
           textColor="#000"
-          shouts={['Best Club!', 'No. 1', 'Social & Outreach', '2025–2026']}
+          shouts={['Best Club!', 'No. 1', 'Social & Outreach', '2025–26']}
           rot={-9}
           size="clamp(76px,10vw,144px)"
           className="right-[3%] top-[56px] sm:right-[4%] sm:-top-4 md:right-[6%] md:-top-6"
@@ -532,11 +546,12 @@ export default function Award({ onPhoto }) {
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true, margin: '0px 0px -80px 0px' }}
               transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-              className="mb-6 inline-flex max-w-full items-center gap-2 rounded-full border border-[#ffd80c]/50 bg-[#ffd80c]/15 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#ffd80c] sm:gap-2.5 sm:px-4 sm:text-xs sm:tracking-[0.16em]"
+              className="eyebrow mb-6 inline-flex max-w-full items-center gap-2 rounded-full border border-[#ffd80c] px-3.5 py-1.5 text-[#ffd80c] sm:gap-2.5 sm:px-4"
             >
               <motion.svg
-                animate={{ rotate: [0, -8, 8, 0] }}
-                transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+                whileInView={reduce ? undefined : { rotate: [0, -8, 8, 0] }}
+                viewport={{ once: true }}
+                transition={{ duration: 1.6, repeat: 1, ease: 'easeInOut' }}
                 className="h-4 w-4 shrink-0"
                 viewBox="0 0 24 24"
                 fill="currentColor"
@@ -544,7 +559,7 @@ export default function Award({ onPhoto }) {
               >
                 <path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z" />
               </motion.svg>
-              <span>VIT Chennai · 2025–2026 Tenure</span>
+              <span>VIT Chennai · Tenure 2025–26</span>
             </motion.div>
 
             <h2 className="display-md leading-[0.88] tracking-[-0.04em]">
@@ -552,19 +567,19 @@ export default function Award({ onPhoto }) {
                 <FlipHeadline text="Best Club" baseDelay={0.05} />
               </span>
 
-              {/* Metallic Gold Shimmer "Award" */}
+              {/* Gold "Award" */}
               <span className="relative block text-[clamp(54px,8.2vw,122px)]">
                 <FlipHeadline
                   text="Award"
                   baseDelay={0.28}
-                  className="text-[#ffd80c] [text-shadow:0_0_28px_rgba(255,216,12,0.5)]"
+                  className="text-[#ffd80c]"
                 />
               </span>
 
               {/* Kinetic tracking-contracting "Social & Outreach" */}
               <motion.span
                 className="block pt-2 text-[clamp(32px,5vw,70px)] text-[#d2e534]"
-                initial={{ opacity: 0, letterSpacing: '0.18em', x: -16 }}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, letterSpacing: '0.18em', x: -16 }}
                 whileInView={{ opacity: 1, letterSpacing: '-0.03em', x: 0 }}
                 viewport={{ once: true, margin: '0px 0px -80px 0px' }}
                 transition={{ duration: 0.9, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
@@ -591,7 +606,7 @@ export default function Award({ onPhoto }) {
               {[
                 { k: 'Category', v: 'Social & Outreach', accent: '#ffd80c' },
                 { k: 'Awarded By', v: 'VIT Chennai', accent: '#d2e534' },
-                { k: 'Tenure', v: '2025 – 2026', accent: '#ffb4a2' },
+                { k: 'Tenure', v: '2025–26', accent: '#ffb4a2' },
               ].map((item, idx) => (
                 <motion.div
                   key={item.k}
@@ -600,12 +615,12 @@ export default function Award({ onPhoto }) {
                   viewport={{ once: true, margin: '0px 0px -60px 0px' }}
                   transition={{ duration: 0.6, delay: 0.65 + idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
                   whileHover={{ y: -3, borderColor: item.accent }}
-                  className="rounded-xl border border-parchment/20 bg-parchment/[0.04] px-4 py-3.5 transition"
+                  className="rounded-xl border border-edge bg-ink px-4 py-3.5"
                 >
-                  <p className="eyebrow text-[10px]" style={{ color: item.accent }}>
+                  <p className="eyebrow" style={{ color: item.accent }}>
                     {item.k}
                   </p>
-                  <p className="mt-1 font-sans text-sm font-bold text-parchment">{item.v}</p>
+                  <p className="mt-1 font-label text-sm font-bold text-parchment">{item.v}</p>
                 </motion.div>
               ))}
             </div>
@@ -626,10 +641,10 @@ export default function Award({ onPhoto }) {
               onMouseMove={handleCardMove}
               onMouseLeave={handleCardLeave}
               style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
-              className="group relative block w-full overflow-hidden rounded-2xl border-2 border-[#ffd80c] bg-[#16120c] p-3 text-left shadow-[10px_10px_0px_#ffd80c] focus:outline-none"
+              className="group relative block w-full overflow-hidden rounded-2xl border-2 border-[#ffd80c] bg-ink p-3 text-left shadow-[10px_10px_0px_#ffd80c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffd80c]"
               aria-label="View Best Club Award photo"
             >
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-[#ffd80c]/40 bg-[#1d1810]">
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-edge bg-edge">
                 {!imgError ? (
                   <img
                     {...imgProps(photo.src, '(min-width: 1024px) 560px, 100vw')}
@@ -643,26 +658,23 @@ export default function Award({ onPhoto }) {
                       <path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z" />
                     </svg>
                     <p className="display-md text-2xl text-[#ffd80c]">Best Club Award</p>
-                    <p className="mt-1 font-mono text-xs text-bone/70">Social &amp; Outreach · 2025–2026</p>
+                    <p className="mt-1 font-label text-xs text-bone/70">Social &amp; Outreach · 2025–26</p>
                   </div>
                 )}
 
-                {/* Diagonal gold sheen sweep on hover */}
-                <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-1000 group-hover:translate-x-full" />
-
                 {/* Bottom gradient + badge */}
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-3 sm:p-4">
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-black/95 via-black/75 to-transparent p-3 pt-12 sm:p-4 sm:pt-14">
                   <div className="min-w-0">
-                    <span className="inline-block rounded-full bg-[#ffd80c] px-3 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-ink">
-                      2025–2026 Tenure
+                    <span className="eyebrow inline-block rounded-full bg-[#ffd80c] px-3 py-0.5 font-bold text-ink">
+                      Tenure 2025–26
                     </span>
-                    <p className="mt-1.5 font-sans text-[13px] font-semibold leading-snug text-parchment sm:text-sm">
+                    <p className="mt-1.5 font-label text-[13px] font-semibold leading-snug text-parchment sm:text-sm">
                       Best Club — Social &amp; Outreach Category
                     </p>
                   </div>
                   {!imgError && (
-                    <span className="hidden shrink-0 whitespace-nowrap rounded-full border border-parchment/40 bg-black/50 px-3 py-1 font-mono text-[10px] text-parchment backdrop-blur-sm transition group-hover:border-[#ffd80c] group-hover:text-[#ffd80c] sm:inline-block">
-                      Click to view
+                    <span className="eyebrow shrink-0 whitespace-nowrap rounded-full border border-parchment/40 bg-ink px-3 py-1 text-parchment transition-colors group-hover:border-[#ffd80c] group-hover:text-[#ffd80c]">
+                      View photos
                     </span>
                   )}
                 </div>
@@ -672,7 +684,7 @@ export default function Award({ onPhoto }) {
         </div>
 
         {/* Featured Yi & Chapter Awards */}
-        <div className="mt-14 border-t border-[#2dd4bf]/25 pt-10">
+        <div className="mt-14 border-t border-edge pt-10">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
               <motion.p
@@ -680,13 +692,13 @@ export default function Award({ onPhoto }) {
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true, margin: '0px 0px -60px 0px' }}
                 transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                className="eyebrow text-[#2dd4bf]"
+                className="eyebrow text-teal"
               >
-                Yi Chennai &amp; Chapter Recognitions
+                More honours · Yi Chennai · CII
               </motion.p>
               <h3 className="display-md mt-1 text-3xl text-parchment md:text-4xl">
                 <FlipHeadline text="More Featured" baseDelay={0.05} />{' '}
-                <FlipHeadline text="Awards" baseDelay={0.28} className="text-[#2dd4bf]" />
+                <FlipHeadline text="Awards" baseDelay={0.28} className="text-teal" />
               </h3>
             </div>
             <motion.p
@@ -694,9 +706,9 @@ export default function Award({ onPhoto }) {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '0px 0px -60px 0px' }}
               transition={{ duration: 0.6, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="font-mono text-xs text-bone/70"
+              className="font-label text-xs text-bone"
             >
-              Select any thumbnail or click a photo to inspect full gallery
+              Pick a thumbnail to preview · open the photo for the full set
             </motion.p>
           </div>
           {/* 1 column on phones, 2 on tablets (an odd last card is centred), 3 on desktop */}
@@ -708,5 +720,6 @@ export default function Award({ onPhoto }) {
         </div>
       </div>
     </section>
+    </MotionConfig>
   )
 }

@@ -8,15 +8,23 @@
   --color-charcoal: #69645f;
   --color-ember: #c03f13;
   --color-teal: #00b18c;
+  /* AA-safe text variants for small (< 18px) labels: ember-ink 5.4:1 and charcoal-ink 6.0:1 on parchment */
+  --color-ember-ink: #9e330e;
+  --color-charcoal-ink: #55504b;
   --color-edge: #383835;
   --font-display: 'Bodoni Moda', 'Playfair Display', serif;
   --font-serif: 'Source Serif 4', Georgia, serif;
-  --font-ui: 'Manrope', system-ui, sans-serif;
   --font-gothic: 'Pirata One', serif;
-  --font-round: 'Fredoka', 'Quicksand', sans-serif;
-  --font-aalto: 'Anton', 'Bebas Neue', Impact, sans-serif;
-  --font-mango: 'Sofia Sans Extra Condensed', 'Barlow Condensed', 'Arial Narrow', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  /* One press grotesque (Archivo, variable wdth 62–125) carries every non-editorial role; the width axis sets the voice. */
+  --font-label: 'Archivo', ui-sans-serif, system-ui, sans-serif;         /* eyebrows, pills, counts, meta */
+  --font-label--font-variation-settings: "wdth" 94;
+  --font-label--font-feature-settings: "tnum" 1;
+  --font-sticker: 'Archivo', ui-sans-serif, system-ui, sans-serif;       /* die-cut stickers, shouts, buttons */
+  --font-sticker--font-variation-settings: "wdth" 100;
+  --font-poster: 'Archivo', 'Arial Narrow', sans-serif;                  /* About poster headline (extra-condensed black) */
+  --font-poster--font-variation-settings: "wdth" 62;
+  --font-condensed: 'Archivo', 'Arial Narrow', sans-serif;               /* About poster text */
+  --font-condensed--font-variation-settings: "wdth" 86;
 }
 
 html { scroll-behavior: smooth; scroll-padding-top: 56px; }
@@ -37,8 +45,8 @@ body {
 /* Canopee-style display: crushed leading, collision tracking */
 .display { font-family: var(--font-display); font-weight: 800; line-height: .76; letter-spacing: -0.07em; text-transform: uppercase; }
 .display-md { font-family: var(--font-display); font-weight: 800; line-height: .9; letter-spacing: -0.04em; }
-.eyebrow { font-family: var(--font-mono); font-size: 11px; font-weight: 400; letter-spacing: .06em; text-transform: uppercase; }
-.pill { font-family: var(--font-ui); font-size: 13px; font-weight: 600; border-radius: 9999px; }
+.eyebrow { font-family: var(--font-label); font-variation-settings: "wdth" 94; font-feature-settings: "tnum" 1; font-size: 11.5px; font-weight: 600; letter-spacing: .085em; text-transform: uppercase; }
+.pill { font-family: var(--font-label); font-variation-settings: "wdth" 100; font-size: 13px; font-weight: 600; letter-spacing: .01em; border-radius: 9999px; }
 
 .grain::after {
   content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .08; mix-blend-mode: overlay;
@@ -62,7 +70,7 @@ body {
 
 @keyframes spin { to { transform: rotate(360deg); } }
 /* Fictional action button: white, yellow 2px ring, flips to black on hover */
-.btn-ring { background:#fff; color:#000; border-radius:5px; padding:10px 24px; font-family: var(--font-round); font-weight:700; font-size:17px; box-shadow:0 0 0 2px #ffd80c; transition: background .15s, color .15s, transform .15s; }
+.btn-ring { background:#fff; color:#000; border-radius:5px; padding:10px 24px; font-family: var(--font-sticker); font-variation-settings: "wdth" 100; font-weight:800; font-size:16px; letter-spacing:.01em; box-shadow:0 0 0 2px #ffd80c; transition: background .15s, color .15s, transform .15s; }
 .btn-ring:hover { background:#000; color:#fff; transform: rotate(-2deg) scale(1.04); }
 .btn-ring:active { transform: scale(.96); }
 .orbit { animation: spin var(--t, 60s) linear infinite; }
@@ -70,17 +78,17 @@ body {
 .orbit-counter { animation: spin var(--t, 60s) linear infinite reverse; }
 .orbit-counter.rev { animation-direction: normal; }
 .orbit-wrap:hover .orbit, .orbit-wrap:hover .orbit-counter { animation-play-state: paused; }
-.sticker { box-shadow: 4px 5px 0 rgba(29,29,27,.9), 6px 8px 18px rgba(198,185,237,.35); }
+.sticker { box-shadow: 4px 5px 0 rgba(29,29,27,.9); }
 .nameplate { font-family: var(--font-gothic); letter-spacing: 0; }
 .dropcap::first-letter { font-family: var(--font-display); font-weight: 800; float: left; font-size: 5.6em; line-height: .72; padding: .06em .1em 0 0; color: var(--color-ember); letter-spacing: -0.05em; }
 @media (prefers-reduced-motion: reduce) { .orbit, .orbit-counter { animation: none; } }
 
 /* StaggeredMenu — Yuva skin */
 .yuva-menu .staggered-menu-header { height: 56px; padding: 0 clamp(20px, 3vw, 40px); }
-.yuva-menu .sm-toggle { font-family: var(--font-mono); font-size: 13px; text-transform: uppercase; letter-spacing: .06em; font-weight: 400; }
+.yuva-menu .sm-toggle { font-family: var(--font-label); font-variation-settings: "wdth" 94; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
 .yuva-menu .staggered-menu-panel { background: #e2dedb; backdrop-filter: none; padding: 6em 2em 2em; }
 .yuva-menu .sm-panel-item { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.03em; font-size: clamp(1.35rem, 2.2vw, 1.85rem); color: #1d1d1b; }
-.yuva-menu .sm-panel-list[data-numbering] .sm-panel-item::after { font-family: var(--font-mono); }
+.yuva-menu .sm-panel-list[data-numbering] .sm-panel-item::after { font-family: var(--font-label); font-feature-settings: "tnum" 1; }
 .yuva-menu .sm-panel-item { padding-right: 2.2em; }
 .yuva-menu .sm-panel-list[data-numbering] .sm-panel-item::after { right: 0; top: 0.25em; font-size: 12px; }
 
