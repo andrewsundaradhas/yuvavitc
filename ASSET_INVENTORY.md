@@ -107,7 +107,7 @@ Also outside `public/images`: `public/og.jpg` (90 KB, social preview, kept as JP
 | award-catalyst-trophy.jpg | jpeg | 94 KB | 845×578 | src/components/Award.jsx:257 | `/img/award-catalyst-trophy.webp` | 480w 23 · 845w 48 |
 | award-upcoming-chola.jpg | jpeg | 97 KB | 803×439 | src/components/Award.jsx:283 | `/img/award-upcoming-chola.webp` | 480w 21 · 803w 59 |
 | award-upcoming-stage.jpg | jpeg | 292 KB | 926×538 | src/components/Award.jsx:278 | `/img/award-upcoming-stage.webp` | 480w 25 · 926w 70 |
-| best-club-award.jpg | jpeg | 291 KB | 1024×683 | src/components/Award.jsx:392 | `/img/best-club-award.webp` | 480w 39 · 960w 118 · 1024w 140 |
+| best-club-award.jpg | jpeg | 291 KB | 1024×683 | src/components/Award.jsx:392 | `/img/best-club-award.webp` (replaced 2026-12-18 by `/img/best-club-award-2026.webp`, 1600×1000, 480w 35 · 960w 99 · 1600w 212 KB) |
 | bid-ur-intelligence-1.jpg | jpeg | 101 KB | 1080×1483 | data.js:events | `/img/bid-ur-intelligence-1.webp` | 480w 17 · 960w 36 · 1080w 43 |
 | bid-ur-intelligence-2.jpg | jpeg | 92 KB | 1080×1535 | data.js:events | `/img/bid-ur-intelligence-2.webp` | 480w 16 · 960w 35 · 1080w 41 |
 | code2career-24-2.jpg | jpeg | 275 KB | 880×749 | data.js:events | `/img/code2career-24-2.webp` | 480w 19 · 880w 46 |

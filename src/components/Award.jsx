@@ -468,8 +468,8 @@ function HonorCard({ award, idx, onPhoto }) {
 export default function Award({ onPhoto }) {
   const [imgError, setImgError] = useState(false)
   const photo = {
-    src: '/img/best-club-award.webp',
-    alt: 'YUVA VIT Chennai — Best Club Award in Social & Outreach Category (2025–26)',
+    src: '/img/best-club-award-2026.webp',
+    alt: 'YUVA VIT Chennai receiving the Best Club Award in the Social & Outreach category (2025–26) on stage at University Day 2026',
     label: 'Best Club Award · 2025–26',
   }
   const reduce = useReducedMotion()
@@ -644,7 +644,8 @@ export default function Award({ onPhoto }) {
               className="group relative block w-full overflow-hidden rounded-2xl border-2 border-[#ffd80c] bg-ink p-3 text-left shadow-[10px_10px_0px_#ffd80c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffd80c]"
               aria-label="View Best Club Award photo"
             >
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-edge bg-edge">
+              <div className="relative">
+              <div className="aspect-[16/10] w-full overflow-hidden rounded-xl border border-edge bg-edge">
                 {!imgError ? (
                   <img
                     {...imgProps(photo.src, '(min-width: 1024px) 560px, 100vw')}
@@ -662,8 +663,9 @@ export default function Award({ onPhoto }) {
                   </div>
                 )}
 
-                {/* Bottom gradient + badge */}
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-black/95 via-black/75 to-transparent p-3 pt-12 sm:p-4 sm:pt-14">
+              </div>
+                {/* Caption: below the photo on phones (it would cover the front row), over a bottom gradient from sm */}
+                <div className="pointer-events-none flex items-end justify-between gap-3 px-1 pt-3 pb-1 sm:absolute sm:inset-x-px sm:bottom-px sm:rounded-b-xl sm:bg-gradient-to-t sm:from-black/95 sm:via-black/75 sm:to-transparent sm:p-4 sm:pt-14">
                   <div className="min-w-0">
                     <span className="eyebrow inline-block rounded-full bg-[#ffd80c] px-3 py-0.5 font-bold text-ink">
                       Tenure 2025–26

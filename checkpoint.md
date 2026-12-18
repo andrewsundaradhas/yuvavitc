@@ -352,3 +352,9 @@ Owner report: the Award section still sticks; the query form shows "Couldn't sen
 
 - Intro counter counts up 01+ → **170+** (always rising, final value fits its column, no overflow at 360 / 820 / 1024 / 1440 px).
 - Build OK; smoke suite 25/25 on all 5 projects (2 iPad tests failed while three groups ran in parallel; 5/5 when rerun alone). Interaction and perf specs not re-run (number change only).
+
+## CP-011 — 2026-12-18 · New Best Club Award photo (owner)
+
+- `best-club-award-2026.webp` (from the owner's 8192×5464 original; 35 / 99 / 212 KB at 480 / 960 / 1600 px) replaces the 1024 px photo. Frame 4:3 → 16:10, same as the other award photos, so nobody at the ends is cropped.
+- On phones the caption sits below the photo (it covered the front row); from 640 px it overlays the bottom as before.
+- Loads in the card and the full-screen viewer at 360 / 820 / 1440 px, no overflow. Build OK; smoke suite 25/25 on all 5 projects. Interaction and perf specs not re-run.
