@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useAnimationControls } from 'framer-motion'
+import { AlertCircle } from 'lucide-react'
 import { Sticker, FIC } from './Sticker'
 
 // Queries are sent through the Vercel API using Resend.
@@ -8,6 +9,21 @@ const ENDPOINT = '/api/queries'
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const MAX = 600
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+const COARSE = '(pointer: coarse)'
+const mailto = (q, replyTo) => `mailto:${RECIPIENT}?subject=${encodeURIComponent('Query from the YUVA website')}&body=${encodeURIComponent(q + (replyTo ? `\n\nReply to: ${replyTo}` : ''))}`
+
+// Touch devices get "tap" copy instead of keyboard shortcuts.
+const useCoarse = () => {
+  const [coarse, setCoarse] = useState(() => typeof window !== 'undefined' && window.matchMedia(COARSE).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(COARSE)
+    const on = () => setCoarse(mq.matches)
+    on()
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
+  return coarse
+}
 
 // Fold stages as polygon point lists on a 300x200 sheet (nose on the left, mirrored by CSS).
 // 0 flat sheet · 1 corners folded to the centre line · 2 folded in half · 3 wings open
@@ -28,6 +44,10 @@ export default function Queries() {
   const [phase, setPhase] = useState('idle') // idle | folding | flying | sent | error
   const [stage, setStage] = useState(0)
   const [hint, setHint] = useState('')
+  const [bad, setBad] = useState(null) // 'query' | 'email' | null: the field the hint is about
+  const coarse = useCoarse()
+  const queryRef = useRef(null)
+  const emailRef = useRef(null)
   const [size, setSize] = useState({ w: 640, h: 300 })
   const sectionRef = useRef(null)
   const cardRef = useRef(null)
@@ -66,14 +86,25 @@ export default function Queries() {
     if (busy) return
     const q = value.trim()
     if (!q) {
-      setHint('Type your query first ✦')
+      setHint('Type your query first, then send.')
+      setBad('query')
+      queryRef.current?.focus()
       shake.start({ x: [0, -10, 10, -6, 6, 0], transition: { duration: 0.4 } })
       return
     }
     const replyTo = email.trim()
-    if (replyTo && !EMAIL_RE.test(replyTo)) { setHint('That email doesn’t look right — fix it or clear it ✦'); return }
-    setHint('')
-    const sending = post(q, replyTo).then(() => true, () => false)
+    if (replyTo && !EMAIL_RE.test(replyTo)) {
+      setHint('That email doesn’t look right. Fix it, or clear it to send without one.')
+      setBad('email')
+      emailRef.current?.focus()
+      return
+    }
+    setHint(''); setBad(null)
+    // result: undefined while in flight, then true / false
+    let result
+    const sending = post(q, replyTo).then(() => true, () => false).then((ok) => (result = ok))
+    const failed = () => result === false
+    const abort = () => { setStage(0); setPhase('error') }
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const rect = cardRef.current.getBoundingClientRect()
     setSize({ w: rect.width, h: rect.height })
@@ -84,11 +115,12 @@ export default function Queries() {
     }
     const card = rect
     const sec = sectionRef.current.getBoundingClientRect()
+    // If the request fails while the sheet is still folding, unfold and show the error instead of flying.
     setStage(0); setPhase('folding')
-    await wait(220); if (!alive.current) return
-    setStage(1); await wait(700); if (!alive.current) return
-    setStage(2); await wait(700); if (!alive.current) return
-    setStage(3); await wait(800); if (!alive.current) return
+    await wait(220); if (!alive.current) return; if (failed()) return abort()
+    setStage(1); await wait(700); if (!alive.current) return; if (failed()) return abort()
+    setStage(2); await wait(700); if (!alive.current) return; if (failed()) return abort()
+    setStage(3); await wait(800); if (!alive.current) return; if (failed()) return abort()
     setPhase('flying')
     const dist = sec.width - (card.left - sec.left + card.width / 2) + 340
     await flight.start({
@@ -102,13 +134,15 @@ export default function Queries() {
     if (!alive.current) return
     const ok = await sending
     flight.set({ x: 0, y: 0, rotate: 0, scale: 1, opacity: 1 })
+    if (!ok) setStage(0)
     setPhase(ok ? 'sent' : 'error')
   }
 
   const onKey = (e) => {
-    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit() }
+    // on touch keyboards Return makes a new line; the Send button sends
+    if (e.key === 'Enter' && !e.shiftKey && !coarse && !e.nativeEvent.isComposing) { e.preventDefault(); submit() }
   }
-  const again = () => { setValue(''); setEmail(''); setStage(0); setHint(''); setPhase('idle') }
+  const again = () => { setValue(''); setEmail(''); setStage(0); setHint(''); setBad(null); setPhase('idle') }
 
   const planeW = Math.min(300, size.w * 0.7)
   const target = { width: planeW, height: planeW * (200 / 300) }
@@ -121,10 +155,10 @@ export default function Queries() {
       <Sticker kind="burst" color={FIC.yellow} textColor="#000" shouts={['No question is too small!', 'Type it!', 'We read all']} rot={9} n={14} size="clamp(104px,13vw,200px)" className="right-[3%] top-[2%] md:right-[6%] md:top-[6%]" />
 
       <div className="relative z-10 mx-auto max-w-[1100px]">
-        <p className="eyebrow mb-4 text-center">Queries</p>
-        <h2 className="text-center font-round text-[clamp(48px,10vw,150px)] font-bold uppercase leading-[.9] tracking-[0.012em]">Have a<br />query?</h2>
-        <p className="mx-auto mt-6 max-w-xl text-center font-round text-[clamp(18px,1.8vw,26px)] font-medium leading-snug text-white/95">
-          Type it below and press Enter — we’ll fold it up and send it flying our way.
+        <p className="eyebrow mb-4 text-center text-black">Queries</p>
+        <h2 className="text-center font-sticker text-[clamp(48px,10vw,150px)] font-black uppercase [font-variation-settings:'wdth'_120] leading-[.9] tracking-[0.012em]">Have a<br />query?</h2>
+        <p className="mx-auto mt-6 max-w-xl text-center font-sticker text-[clamp(18px,1.8vw,26px)] font-medium leading-snug text-black">
+          {coarse ? 'Type it below and tap Send' : 'Type it below and press Enter'} — we’ll fold it up and send it flying our way.
         </p>
 
         <div className="relative mx-auto mt-12 max-w-4xl md:mt-16">
@@ -132,8 +166,8 @@ export default function Queries() {
             {phase === 'sent' ? (
               <motion.div key="sent" role="status" aria-live="polite" initial={{ opacity: 0, y: 30, rotate: -2 }} animate={{ opacity: 1, y: 0, rotate: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ type: 'spring', stiffness: 160, damping: 16 }}
                 className="relative flex min-h-[300px] flex-col items-center justify-center gap-4 rounded-[15px] p-8 text-center text-black md:min-h-[320px]" style={{ background: FIC.yellow, boxShadow: '0 0 0 2px #000', minHeight: size.h }}>
-                <motion.p initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.15, duration: 0.6, ease: [0.16, 1, 0.3, 1] }} className="font-round text-[clamp(34px,6vw,76px)] font-bold leading-[.98]">Your query has been sent ✦</motion.p>
-                <motion.p initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.35, duration: 0.6, ease: [0.16, 1, 0.3, 1] }} className="font-round text-[clamp(18px,2vw,28px)] font-medium">Thank you for reaching out.</motion.p>
+                <motion.p initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.15, duration: 0.6, ease: [0.16, 1, 0.3, 1] }} className="font-sticker text-[clamp(34px,6vw,76px)] font-bold leading-[.98]">Your query has been sent ✦</motion.p>
+                <motion.p initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.35, duration: 0.6, ease: [0.16, 1, 0.3, 1] }} className="font-sticker text-[clamp(18px,2vw,28px)] font-medium">Thank you for reaching out.</motion.p>
                 <motion.button initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }} onClick={again} className="btn-ring mt-2" autoFocus>Send another query</motion.button>
               </motion.div>
             ) : (
@@ -141,12 +175,14 @@ export default function Queries() {
                 <motion.div animate={shake}>
                   <div ref={cardRef} className="relative rounded-[15px] bg-white p-5 text-black transition-opacity duration-150 md:p-8" style={{ boxShadow: '0 0 0 2px #000', opacity: busy ? 0 : 1 }} aria-hidden={busy}>
                     <label htmlFor="query" className="eyebrow mb-3 block text-black/70">Your query</label>
-                    <textarea id="query" value={value} onChange={(e) => { setValue(e.target.value.slice(0, MAX)); if (hint) setHint('') }} onKeyDown={onKey} rows={3} maxLength={MAX} disabled={busy}
+                    <textarea id="query" ref={queryRef} value={value} onChange={(e) => { setValue(e.target.value.slice(0, MAX)); if (hint) { setHint(''); setBad(null) } }}
+                      aria-invalid={bad === 'query' || undefined} aria-describedby="query-hint" onKeyDown={onKey} rows={3} maxLength={MAX} disabled={busy}
                       placeholder="What would you like to ask us?"
-                      className="block w-full resize-none rounded-[5px] border border-[#101010] bg-white px-4 py-3 font-round text-[clamp(18px,2.4vw,32px)] font-medium leading-[1.25] text-[#101010] outline-none transition placeholder:text-black/35 hover:bg-[#fffaf1] focus:border-2 focus:px-[15px] focus:py-[11px]" />
-                    <label htmlFor="query-email" className="eyebrow mb-2 mt-5 block text-black/70">Your email <span className="normal-case tracking-normal text-black/45">(optional — so we can reply)</span></label>
-                    <input id="query-email" type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); if (hint) setHint('') }} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); submit() } }} disabled={busy} placeholder="you@example.com"
-                      className="block w-full rounded-[5px] border border-[#101010] bg-white px-4 py-3 font-round text-[17px] font-medium text-[#101010] outline-none transition placeholder:text-black/35 hover:bg-[#fffaf1] focus:border-2 focus:px-[15px] focus:py-[11px]" />
+                      className="block w-full resize-none rounded-[5px] border border-[#101010] bg-white px-4 py-3 font-sticker text-[clamp(18px,2.4vw,32px)] font-medium leading-[1.25] text-[#101010] outline-none transition placeholder:text-black/60 hover:bg-[#fffaf1] focus:border-2 focus:px-[15px] focus:py-[11px]" />
+                    <label htmlFor="query-email" className="eyebrow mb-2 mt-5 block text-black/70">Your email <span className="normal-case tracking-normal text-black/65">(optional — so we can reply)</span></label>
+                    <input id="query-email" ref={emailRef} type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); if (hint) { setHint(''); setBad(null) } }}
+                      aria-invalid={bad === 'email' || undefined} aria-describedby={bad === 'email' ? 'query-hint' : undefined} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); submit() } }} disabled={busy} placeholder="you@example.com"
+                      className="block w-full rounded-[5px] border border-[#101010] bg-white px-4 py-3 font-sticker text-[17px] font-medium text-[#101010] outline-none transition placeholder:text-black/60 hover:bg-[#fffaf1] focus:border-2 focus:px-[15px] focus:py-[11px]" />
                     <div
                       aria-hidden="true"
                       style={{
@@ -170,11 +206,16 @@ export default function Queries() {
                       />
                     </div>
                     <div className="mt-5 flex flex-col-reverse gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
-                      <p className={`font-round text-[15px] font-medium ${hint || phase === 'error' ? 'text-[#fd4b38]' : 'text-black/55'}`} aria-live="polite">
-                        {phase === 'error' ? 'Couldn’t send that — please try again.' : hint || 'Enter to send · Shift + Enter for a new line'}
+                      <p id="query-hint" className={`flex items-start gap-2 font-sticker text-[15px] font-medium ${hint || phase === 'error' ? 'text-black' : 'text-black/65'}`} aria-live="polite">
+                        {(hint || phase === 'error') && <AlertCircle size={18} strokeWidth={2.5} className="mt-[1px] shrink-0" style={{ color: FIC.coral }} aria-hidden="true" />}
+                        <span>
+                          {hint || (phase === 'error'
+                            ? <>Couldn’t send — try again, or email us at <a href={mailto(value.trim(), email.trim())} className="underline decoration-2 underline-offset-2 hover:text-[#c03f13]">{RECIPIENT}</a></>
+                            : coarse ? 'Tap Send when you’re done' : 'Enter to send · Shift + Enter for a new line')}
+                        </span>
                       </p>
                       <div className="flex items-center justify-between gap-4 sm:justify-start">
-                        <span className="font-round text-[14px] text-black/45" aria-hidden="true">{value.length}/{MAX}</span>
+                        <span className="font-sticker text-[14px] text-black/60" aria-hidden="true">{value.length}/{MAX}</span>
                         <button type="button" onClick={submit} disabled={busy} className="btn-ring min-h-[46px] disabled:opacity-60" aria-label="Send query">Send ✈</button>
                       </div>
                     </div>
