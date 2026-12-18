@@ -115,3 +115,4 @@ _(Bigger design ideas go here before anything is built, per D-005.)_
 | b6c9b10 | 2026-12-18 | Query email: subject 'Website Query: <preview>', bold heading and readable HTML body, escaped visitor text (D-045) |
 | 0226a49 | 2026-12-18 | **D-047–D-049:** Yuva Spirit Award (3 photos, all award photos 16:10), team ids per tenure (YY-FC-NN / YY-NN), Only Founders announcement popup + tests. |
 | 4316b8a | 2026-12-18 | **D-050:** merge master (PR #4); popup on the new font tokens, ids under the name, See last edition switches tenure; pushed straight to master on the owner's instruction. |
+| b956671 | 2026-12-18 | **D-051:** Intro counters: 4 awards, 170+ members; About and footer text match. |
