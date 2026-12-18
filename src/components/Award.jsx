@@ -279,7 +279,35 @@ function FlipHeadline({ text, className = '', baseDelay = 0 }) {
   )
 }
 
+// All award photos are cropped to exactly 16:10, so cards, thumbnails and the lightbox show them at one size.
 const OTHER_AWARDS = [
+  {
+    id: 'spirit-2026',
+    title: 'Yuva Spirit Award',
+    subtitle:
+      'For valuable contribution and support in strengthening Yi Chennai and creating a lasting impact through youth leadership · Yi WAY “What A Year!” 2026',
+    tenure: '2026 – 2027',
+    awardedBy: 'Yi Chennai · CII',
+    venue: 'Ramada Plaza, Guindy, Chennai',
+    accent: '#ffb4a2',
+    photos: [
+      {
+        src: '/img/award-spirit-stage.webp',
+        alt: 'Yuva Spirit Award 2026 — YUVA VIT Chennai team receiving the award on stage, Ramada Plaza, Guindy, Chennai',
+        label: 'On Stage · Ramada Plaza',
+      },
+      {
+        src: '/img/award-spirit-plaque.webp',
+        alt: 'Yuva Spirit Award plaque — awarded to Vellore Institute of Technology, Chennai (Yi WAY 2026)',
+        label: 'Award Plaque',
+      },
+      {
+        src: '/img/award-spirit-team.webp',
+        alt: 'YUVA VIT Chennai team with the Yuva Spirit Award at Ramada Plaza, Guindy, Chennai',
+        label: 'Team · Ramada Plaza',
+      },
+    ],
+  },
   {
     id: 'catalyst-2025',
     title: 'Yuva Collaboration Catalyst Award',
@@ -473,6 +501,8 @@ export default function Award({ onPhoto }) {
         {/* phones: one honour per line, no separator bullets (they wrapped onto lines of their own) */}
         <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-center gap-y-1 px-5 text-center font-mono text-[10px] font-bold uppercase tracking-[0.12em] sm:flex-row sm:flex-wrap sm:gap-x-6 sm:text-[11px] sm:tracking-[0.18em]">
           <span>★ Prestigious Honors</span>
+          <span className="hidden sm:inline" aria-hidden="true">•</span>
+          <span>Yuva Spirit Award (2026)</span>
           <span className="hidden sm:inline" aria-hidden="true">•</span>
           <span>Best Club Award (2025–2026)</span>
           <span className="hidden sm:inline" aria-hidden="true">•</span>
@@ -669,7 +699,8 @@ export default function Award({ onPhoto }) {
               Select any thumbnail or click a photo to inspect full gallery
             </motion.p>
           </div>
-          <div className="grid gap-6 md:grid-cols-2">
+          {/* 1 column on phones, 2 on tablets (an odd last card is centred), 3 on desktop */}
+          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3 md:max-xl:[&>*:last-child:nth-child(odd)]:col-span-2 md:max-xl:[&>*:last-child:nth-child(odd)]:mx-auto md:max-xl:[&>*:last-child:nth-child(odd)]:w-[calc(50%-12px)]">
             {OTHER_AWARDS.map((award, idx) => (
               <HonorCard key={award.id} award={award} idx={idx} onPhoto={onPhoto} />
             ))}

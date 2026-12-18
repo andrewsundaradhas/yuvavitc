@@ -19,7 +19,7 @@ function save(name, data) {
 
 test.describe('Performance budget', () => {
   test('payload: JS, CSS, images (unthrottled, full scroll)', async ({ page }, info) => {
-    await page.goto('/?nointro', { waitUntil: 'load' })
+    await page.goto('/?nointro&noannounce', { waitUntil: 'load' }) // full-scroll test: the popup's scroll lock would stop it
     const initial = await page.evaluate(() => performance.getEntriesByType('resource')
       .filter((r) => r.initiatorType === 'script' || r.name.endsWith('.js'))
       .reduce((s, r) => s + r.transferSize, 0))
@@ -53,7 +53,8 @@ test.describe('Performance budget', () => {
       new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__perf.cls += e.value }).observe({ type: 'layout-shift', buffered: true })
     })
     const t0 = Date.now()
-    await page.goto('/?nointro', { waitUntil: 'domcontentloaded', timeout: 90_000 })
+    // ?noannounce: the Only Founders popup paints after load and becomes the phone LCP (owner accepted, decision D-045)
+    await page.goto('/?nointro&noannounce', { waitUntil: 'domcontentloaded', timeout: 90_000 })
     await page.locator('#top').waitFor({ state: 'visible', timeout: 60_000 })
     const heroVisibleMs = Date.now() - t0
     await page.waitForTimeout(5000) // let LCP candidates settle
@@ -63,5 +64,23 @@ test.describe('Performance budget', () => {
     await info.attach('vitals', { body: JSON.stringify(data, null, 2), contentType: 'application/json' })
     expect.soft(data.lcpMs, 'LCP ms').toBeLessThanOrEqual(BUDGET.lcpMs)
     expect.soft(data.cls, 'CLS').toBeLessThanOrEqual(BUDGET.cls)
+  })
+  // Load-sensitive like the vitals: judge it with --workers=1 (it passes alone, can fail with 3 browsers sharing the CPU).
+  test('Only Founders popup: opening animation has no long frames', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'frame timing measured in Chromium')
+    await page.addInitScript(() => {
+      window.__frames = []
+      let last = 0
+      const tick = (t) => { if (last) window.__frames.push(t - last); last = t; requestAnimationFrame(tick) }
+      requestAnimationFrame(tick)
+    })
+    await page.goto('/?nointro', { waitUntil: 'load' })
+    await expect(page.getByRole('dialog', { name: 'Only Founders' })).toBeVisible({ timeout: 15_000 })
+    await page.evaluate(() => { window.__frames.length = 0 })
+    await page.waitForTimeout(900) // the 0.55 s entrance + settle
+    const frames = await page.evaluate(() => window.__frames)
+    const long = frames.filter((f) => f > 50)
+    console.log(`announcement frames: ${frames.length}, max ${Math.max(...frames).toFixed(1)} ms, >50ms: ${long.length}`)
+    expect(long.length, 'frames over 50 ms').toBeLessThanOrEqual(1)
   })
 })

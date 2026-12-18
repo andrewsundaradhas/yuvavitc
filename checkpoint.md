@@ -312,3 +312,17 @@ Owner report: the Award section still sticks; the query form shows "Couldn't sen
 
 ### Not run
 - The Playwright suite (`npm test`): the Playwright browser download (headless shell / WebKit) stalls on this network, so the 5-project suite was not run in this pass.
+
+## CP-007 — 2026-12-17 · Yuva Spirit Award, team ids, Only Founders announcement
+
+### Checked (Playwright 1.56.1, `vite preview` of the latest build, all 5 projects)
+| Check | Result |
+|---|---|
+| Award cards at 390 / 820 / 1440 px | new award first; 1 / 2 (odd card centred) / 3 columns; every award photo exactly 16:10; no horizontal overflow |
+| Team ids | per tenure, sequential: `26-FC-01…02`, `26-01…20`; `25-FC-01…02`, `25-01…19`; `24-FC-01…02`, `24-01…13` |
+| Announcement (new `tests/announcement.spec.js`) | **15/15 pass** on desktop Chrome, Pixel 7, iPhone 14, desktop Firefox, iPad: opens on arrival (after the intro), card fully on screen, buttons ≥ 44 px, ✕ / Esc / backdrop close, pill reopens, once per session, "See last edition" opens the event modal, "Get notified" scrolls to the query form, no console/page errors |
+| Popup sizes (375×667, Pixel 7, iPad 810×1080, 1280×650, 1440×900) | fits without inner scrolling on all; backdrop visible above the sheet on phones |
+| Popup entrance, frame timing (`--workers=1`) | Pixel: max 16.8 ms, 0 frames > 50 ms; desktop: max 33 ms, 0 > 50 ms |
+| CLS from the popup | 0 (scroll lock keeps a stable gutter only when there is a classic scrollbar) |
+| LCP, throttled, fair (1 worker, 3 runs) | without popup: desktop 3.4 s, Pixel 2.8 s (unchanged). **With popup: Pixel 5.5 s** (the popup photo becomes the LCP element), desktop unchanged. Owner accepted (D-045); the budget test measures with `?noannounce`. |
+| Full suite (3 workers) | 155 passed / 4 failed / 6 skipped. Failures are load-sensitive and pass alone: popup frame timing (moved to perf.spec), 2× throttled LCP budget (pre-existing, same as CP-005), iPad event-modal click (3/3 alone; the popup is off in that test). |

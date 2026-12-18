@@ -5,7 +5,7 @@ test.describe('Preloader', () => {
     // Fake clock: the intro is ~2 s and would otherwise race the click on a loaded runner. Time only moves when we
     // say so, so "gone after 0.8 s" proves Skip worked (the auto-exit would need 2.07 s + shutters).
     await page.clock.install()
-    await page.goto('/', { waitUntil: 'domcontentloaded' })
+    await page.goto('/?noannounce', { waitUntil: 'domcontentloaded' })
     const skip = page.getByRole('button', { name: 'Skip intro' })
     await expect(skip).toBeVisible()
     await skip.dispatchEvent('click')
@@ -17,7 +17,7 @@ test.describe('Preloader', () => {
   })
 
   test('hero is mounted under the preloader and revealed after it', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' })
+    await page.goto('/?noannounce', { waitUntil: 'domcontentloaded' })
     await expect(page.getByRole('button', { name: 'Skip intro' })).toBeVisible()
     // hero DOM + LCP-priority photo are already there (loading) while the intro still covers the screen
     const stall = page.locator('#top img[alt="Yuva VIT Chennai Team"]')
@@ -30,7 +30,7 @@ test.describe('Preloader', () => {
   })
 
   test('repeat visit skips the intro; Replay intro still plays it', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' })
+    await page.goto('/?noannounce', { waitUntil: 'domcontentloaded' })
     await expect(page.getByRole('button', { name: 'Skip intro' })).toBeVisible() // first visit: intro plays
     await expect(page.locator('[aria-label="Loading Yuva VIT Chennai"]')).toHaveCount(0, { timeout: 15_000 })
     await page.reload({ waitUntil: 'domcontentloaded' })

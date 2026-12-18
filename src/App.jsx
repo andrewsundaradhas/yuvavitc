@@ -21,6 +21,7 @@ import Lightbox from './components/Lightbox'
 import Footer from './components/Footer'
 import Queries from './components/Queries'
 import Preloader from './components/Preloader'
+import Announcement from './components/Announcement'
 import Deferred, { whenQuiet } from './components/Deferred'
 import { installAnchorSettle } from './lib/anchorSettle'
 
@@ -77,6 +78,8 @@ export default function App() {
         <Queries />
       </main>
       <Footer onReplay={replay} />
+      {/* Upcoming-event popup: opens once per session after the intro; a pill reopens it */}
+      <Announcement ready={!intro} onSeeLast={(slug) => setActive(events.find((e) => e.slug === slug) || null)} />
       <AnimatePresence>
         {active && <EventModal event={active} onClose={close} onNav={nav} onPhoto={(photos, index) => setBox({ photos, index })} />}
       </AnimatePresence>

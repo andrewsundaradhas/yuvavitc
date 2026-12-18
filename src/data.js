@@ -725,7 +725,7 @@ export const team = [
   // ─── 2024 – 2025 TENURE ───
   // Faculty Coordinators
   {
-    id: '24-01',
+    id: '24-FC-01',
     tenure: '2024-25',
     name: 'Dr. Sheik Abdullah A',
     role: 'Faculty Coordinator',
@@ -734,7 +734,7 @@ export const team = [
     photo: '/img/team-fac-sheik-abdullah.webp',
   },
   {
-    id: '24-02',
+    id: '24-FC-02',
     tenure: '2024-25',
     name: 'Dr. Priyadarshini R',
     role: 'Faculty Coordinator',
@@ -744,7 +744,7 @@ export const team = [
   },
   // Core and Board Members
   {
-    id: '24-03',
+    id: '24-01',
     tenure: '2024-25',
     name: 'Sanjith',
     role: 'Chairperson',
@@ -753,7 +753,7 @@ export const team = [
     photo: '/img/team-25-sanjith.webp',
   },
   {
-    id: '24-04',
+    id: '24-02',
     tenure: '2024-25',
     name: 'Hemanth',
     role: 'Vice Chairperson',
@@ -762,7 +762,7 @@ export const team = [
     photo: '/img/team-24-hemanth.webp',
   },
   {
-    id: '24-adv-01',
+    id: '24-03',
     tenure: '2024-25',
     name: 'Shakthivel',
     role: 'Advisory',
@@ -771,7 +771,7 @@ export const team = [
     photo: '/img/team-24-shakthivel.webp',
   },
   {
-    id: '24-adv-02',
+    id: '24-04',
     tenure: '2024-25',
     name: 'Monish',
     role: 'Advisory',
@@ -780,7 +780,7 @@ export const team = [
     photo: '/img/team-24-monish.webp',
   },
   {
-    id: '24-adv-03',
+    id: '24-05',
     tenure: '2024-25',
     name: 'Rohitaa',
     role: 'Advisory',
@@ -789,7 +789,7 @@ export const team = [
     photo: '/img/team-24-rohitaa.webp',
   },
   {
-    id: '24-05',
+    id: '24-06',
     tenure: '2024-25',
     name: 'Abisha',
     role: 'Marketing Lead',
@@ -798,7 +798,7 @@ export const team = [
     photo: '/img/team-24-abisha.webp',
   },
   {
-    id: '24-06',
+    id: '24-07',
     tenure: '2024-25',
     name: 'Yogesh Ravi',
     role: 'Marketing Lead',
@@ -807,7 +807,7 @@ export const team = [
     photo: '/img/team-24-yogesh-ravi.webp',
   },
   {
-    id: '24-07',
+    id: '24-08',
     tenure: '2024-25',
     name: 'Karthiban',
     role: 'EM Lead',
@@ -816,7 +816,7 @@ export const team = [
     photo: '/img/team-24-karthiban.webp',
   },
   {
-    id: '24-08',
+    id: '24-09',
     tenure: '2024-25',
     name: 'Dheeraj',
     role: 'EM Lead',
@@ -825,7 +825,7 @@ export const team = [
     photo: '/img/team-24-dheeraj.webp',
   },
   {
-    id: '24-09',
+    id: '24-10',
     tenure: '2024-25',
     name: 'Praveen',
     role: 'Social Media Lead',
@@ -834,7 +834,7 @@ export const team = [
     photo: '/img/team-24-praveen.webp',
   },
   {
-    id: '24-10',
+    id: '24-11',
     tenure: '2024-25',
     name: 'Dharun',
     role: 'Editing Lead',
@@ -843,7 +843,7 @@ export const team = [
     photo: '/img/team-24-dharun.webp',
   },
   {
-    id: '24-11',
+    id: '24-12',
     tenure: '2024-25',
     name: 'Sanjana',
     role: 'Design Lead',
@@ -852,7 +852,7 @@ export const team = [
     photo: '/img/team-24-sanjana.webp',
   },
   {
-    id: '24-photo-01',
+    id: '24-13',
     tenure: '2024-25',
     name: 'Monish',
     role: 'Photography Lead',
@@ -862,7 +862,7 @@ export const team = [
   },
   // ─── 2025 – 2026 TENURE ───
   {
-    id: '25-fac-01',
+    id: '25-FC-01',
     tenure: '2025-26',
     name: 'Dr. Sheik Abdullah A',
     role: 'Faculty Coordinator',
@@ -871,7 +871,7 @@ export const team = [
     photo: '/img/team-fac-sheik-abdullah.webp',
   },
   {
-    id: '25-fac-02',
+    id: '25-FC-02',
     tenure: '2025-26',
     name: 'Dr. Priyadarshini R',
     role: 'Faculty Coordinator',
@@ -1071,7 +1071,7 @@ export const team = [
 
   // ─── 2026 – 2027 TENURE (Upcoming / New Core) ───
   {
-    id: '26-fac-01',
+    id: '26-FC-01',
     tenure: '2026-27',
     name: 'Dr. Priyadarshini R',
     role: 'Faculty Coordinator',
@@ -1080,7 +1080,7 @@ export const team = [
     photo: '/img/team-fac-priyadarshini.webp',
   },
   {
-    id: '26-fac-02',
+    id: '26-FC-02',
     tenure: '2026-27',
     name: 'Dr. Mansoor Hussain D',
     role: 'Faculty Coordinator',
@@ -1145,7 +1145,7 @@ export const team = [
     photo: '/img/team-26-abishek.webp',
   },
   {
-    id: '26-19',
+    id: '26-07',
     tenure: '2026-27',
     name: 'Gowtham',
     role: 'Events Lead',
@@ -1154,7 +1154,7 @@ export const team = [
     photo: '/img/team-26-gowtham.webp',
   },
   {
-    id: '26-20',
+    id: '26-08',
     tenure: '2026-27',
     name: 'Subhiksha',
     role: 'Events Lead',
@@ -1163,7 +1163,7 @@ export const team = [
     photo: '/img/team-26-subhiksha.webp',
   },
   {
-    id: '26-07',
+    id: '26-09',
     tenure: '2026-27',
     name: 'Daniel',
     role: 'Outreach Lead',
@@ -1172,7 +1172,7 @@ export const team = [
     photo: '/img/team-26-daniel.webp',
   },
   {
-    id: '26-08',
+    id: '26-10',
     tenure: '2026-27',
     name: 'Vrittiya',
     role: 'Outreach Lead',
@@ -1181,7 +1181,7 @@ export const team = [
     photo: '/img/team-26-vrittiya.webp',
   },
   {
-    id: '26-09',
+    id: '26-11',
     tenure: '2026-27',
     name: 'Karunya',
     role: 'Editorial Lead',
@@ -1190,7 +1190,7 @@ export const team = [
     photo: '/img/team-26-karunya.webp',
   },
   {
-    id: '26-10',
+    id: '26-12',
     tenure: '2026-27',
     name: 'Aneesh',
     role: 'Editorial Lead',
@@ -1199,7 +1199,7 @@ export const team = [
     photo: '/img/team-26-aneesh.webp',
   },
   {
-    id: '26-11',
+    id: '26-13',
     tenure: '2026-27',
     name: 'Ritesh',
     role: 'VSM Lead',
@@ -1208,7 +1208,7 @@ export const team = [
     photo: '/img/team-26-ritesh.webp',
   },
   {
-    id: '26-12',
+    id: '26-14',
     tenure: '2026-27',
     name: 'Vikash',
     role: 'VSM Lead',
@@ -1217,7 +1217,7 @@ export const team = [
     photo: '/img/team-26-vikash.webp',
   },
   {
-    id: '26-13',
+    id: '26-15',
     tenure: '2026-27',
     name: 'Aishwarya',
     role: 'Publicity Lead',
@@ -1226,7 +1226,7 @@ export const team = [
     photo: '/img/team-26-aishwarya.webp',
   },
   {
-    id: '26-14',
+    id: '26-16',
     tenure: '2026-27',
     name: 'Tharunika',
     role: 'Publicity Lead',
@@ -1235,7 +1235,7 @@ export const team = [
     photo: '/img/team-26-tharunika.webp',
   },
   {
-    id: '26-15',
+    id: '26-17',
     tenure: '2026-27',
     name: 'Kanika',
     role: 'Creative Lead',
@@ -1244,7 +1244,7 @@ export const team = [
     photo: '/img/team-26-kanika.webp',
   },
   {
-    id: '26-16',
+    id: '26-18',
     tenure: '2026-27',
     name: 'Subhashree',
     role: 'Creative Lead',
@@ -1253,7 +1253,7 @@ export const team = [
     photo: '/img/team-26-subhashree.webp',
   },
   {
-    id: '26-17',
+    id: '26-19',
     tenure: '2026-27',
     name: 'Tharun',
     role: 'Creative Lead',
@@ -1262,7 +1262,7 @@ export const team = [
     photo: '/img/team-26-tharun.webp',
   },
   {
-    id: '26-18',
+    id: '26-20',
     tenure: '2026-27',
     name: 'Priya',
     role: 'Creative Lead',

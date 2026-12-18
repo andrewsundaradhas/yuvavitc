@@ -717,7 +717,7 @@
  },
  "/img/award-catalyst-chola.webp": {
   "w": 840,
-  "h": 540,
+  "h": 525,
   "widths": [
    480,
    840
@@ -725,7 +725,7 @@
  },
  "/img/award-catalyst-college.webp": {
   "w": 833,
-  "h": 617,
+  "h": 521,
   "widths": [
    480,
    833
@@ -733,26 +733,26 @@
  },
  "/img/award-catalyst-trophy.webp": {
   "w": 845,
-  "h": 578,
+  "h": 528,
   "widths": [
    480,
    845
   ]
  },
  "/img/award-upcoming-chola.webp": {
-  "w": 803,
+  "w": 702,
   "h": 439,
   "widths": [
    480,
-   803
+   702
   ]
  },
  "/img/award-upcoming-stage.webp": {
-  "w": 926,
+  "w": 861,
   "h": 538,
   "widths": [
    480,
-   926
+   861
   ]
  },
  "/img/best-club-award.webp": {
@@ -1923,6 +1923,31 @@
    480,
    960,
    1024
+  ]
+ },
+ "/img/award-spirit-stage.webp": {
+  "w": 1600,
+  "h": 1000,
+  "widths": [
+   480,
+   960,
+   1600
+  ]
+ },
+ "/img/award-spirit-plaque.webp": {
+  "w": 1600,
+  "h": 1000,
+  "widths": [
+   480,
+   960,
+   1600
+  ]
+ },
+ "/img/award-spirit-team.webp": {
+  "w": 462,
+  "h": 289,
+  "widths": [
+   462
   ]
  }
 }

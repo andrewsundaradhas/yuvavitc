@@ -23,7 +23,7 @@ export const test = base.extend({
 })
 
 // Load the page without the intro preloader (most tests target the content, not the intro).
-export async function openSite(page, path = '/?nointro') {
+export async function openSite(page, path = '/?nointro&noannounce') {
   await page.goto(path, { waitUntil: 'domcontentloaded' })
   await expect(page.locator('#top')).toBeVisible()
 }
