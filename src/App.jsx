@@ -1,5 +1,6 @@
 import { lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
+import { Analytics } from '@vercel/analytics/react'
 import { events, domains } from './data'
 import Nav from './components/Nav'
 import Hero from './components/Hero'
@@ -88,6 +89,7 @@ export default function App() {
 
   return (
     <>
+      <Analytics />
       {intro && <Preloader onReady={onReady} onDone={onDone} />}
       <Nav />
       <main>
